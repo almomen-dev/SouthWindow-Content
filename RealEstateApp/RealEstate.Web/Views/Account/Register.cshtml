@@ -1,0 +1,221 @@
+@model RealEstate.Web.ViewModels.RegisterViewModel
+@{ ViewData["Title"] = "Register"; }
+
+@section Styles {<style>
+        .auth-page {
+            min-height: calc(100vh - 70px);
+            background: #f0f2f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .auth-card {
+            max-width: 1000px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+            overflow: hidden;
+            display: flex;
+            flex-wrap: wrap;
+        }
+        .auth-left {
+            flex: 1;
+            min-width: 300px;
+            padding: 40px;
+            background: linear-gradient(135deg, #006169, #008080);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+        }
+        .auth-left .icon {
+            font-size: 6rem;
+            margin-bottom: 20px;
+        }
+        .auth-left h2 {
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        .auth-left p {
+            opacity: 0.8;
+            font-size: 0.95rem;
+        }
+        .auth-left .feature-list {
+            list-style: none;
+            padding: 0;
+            margin-top: 20px;
+            text-align: left;
+            width: 100%;
+            max-width: 280px;
+        }
+        .auth-left .feature-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .auth-left .feature-list li i {
+            margin-right: 10px;
+        }
+        .auth-right {
+            flex: 1;
+            min-width: 300px;
+            padding: 50px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .auth-right .sub-text {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-bottom: 25px;
+        }
+        .auth-right .form-control {
+            padding: 12px 16px;
+            border-radius: 10px;
+            border-color: #e0e0e0;
+        }
+        .auth-right .form-control:focus {
+            border-color: #006169;
+            box-shadow: 0 0 0 0.2rem rgba(0, 97, 105, 0.1);
+        }
+        .auth-right .form-select {
+            padding: 12px 16px;
+            border-radius: 10px;
+            border-color: #e0e0e0;
+        }
+        .auth-right .form-select:focus {
+            border-color: #006169;
+            box-shadow: 0 0 0 0.2rem rgba(0, 97, 105, 0.1);
+        }
+        .auth-right .btn-primary {
+            background: #006169;
+            border: none;
+            border-radius: 10px;
+            padding: 12px;
+            font-weight: 600;
+        }
+        .auth-right .btn-primary:hover {
+            background: #004d52;
+        }
+        .auth-right .btn-outline-secondary {
+            border-radius: 10px;
+            padding: 10px;
+            border-color: #ddd;
+            font-weight: 500;
+        }
+        .auth-right .btn-outline-secondary:hover {
+            background: #f5f5f5;
+        }
+        .auth-right .divider {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 20px 0;
+            color: #adb5bd;
+            font-size: 0.85rem;
+        }
+        .auth-right .divider::before,
+        .auth-right .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #e0e0e0;
+        }
+        @@media (max-width: 768px) {
+            .auth-left {
+                padding: 30px 20px;
+            }
+            .auth-left .icon {
+                font-size: 4rem;
+            }
+            .auth-right {
+                padding: 30px 20px;
+            }
+        }
+    </style>}
+
+<div class="auth-page">
+        <div class="auth-card">
+            
+            <!-- Left Side -->
+            <div class="auth-left">
+               <div class="icon">🏠</div>
+                <h2>Join South Window</h2>
+                <p>Create your account and start your property journey today.</p>
+                <ul class="feature-list">
+                    <li><i class="bi bi-check-circle-fill"></i> Access exclusive listings</li>
+                    <li><i class="bi bi-check-circle-fill"></i> Get personalized recommendations</li>
+                    <li><i class="bi bi-check-circle-fill"></i> Save and compare properties</li>
+                    <li><i class="bi bi-check-circle-fill"></i> Receive area alerts</li>
+                </ul>
+            </div>
+            
+            <!-- Right Side -->
+            <div class="auth-right">
+                <!-- Only heading and sub-text centered -->
+                <div class="text-center">
+                    <h4 class="fw-bold" style="color: #1a2a3a;">Register</h4>
+                    <div class="sub-text">Create your account</div>
+                </div>
+                
+                <div class="d-grid gap-2">
+                    <button class="btn btn-outline-secondary">
+                        <i class="bi bi-google me-2" style="color: #ea4335;"></i> Continue with Google
+                    </button>
+                    <button class="btn btn-outline-secondary">
+                        <i class="bi bi-facebook me-2" style="color: #1877f2;"></i> Continue with Facebook
+                    </button>
+                </div>
+                
+                <div class="divider">OR</div>
+                
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+                }
+                <form asp-action="Register" method="post">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Full Name</label>
+                        <input asp-for="FullName" class="form-control" placeholder="Enter your full name">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Email</label>
+                        <input asp-for="Email" class="form-control" placeholder="Enter your email">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Phone Number</label>
+                        <input asp-for="PhoneNumber" class="form-control" placeholder="+880 1XXX XXXXXX">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Password</label>
+                        <input asp-for="Password" class="form-control" placeholder="Create a password">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">User Type</label>
+                        <select asp-for="Role" class="form-select">
+                            <option>Buyer</option>
+                            <option>Seller</option>
+                            <option>Broker</option>
+                            <option>Developer</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100">Create Account</button>
+                </form>
+                
+                <p class="text-center mt-3 small">
+                    Already have an account? <a asp-controller="Account" asp-action="Login" style="color: #006169; text-decoration: none; font-weight: 600;">Login</a>
+                </p>
+            </div>
+            
+        </div>
+    </div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

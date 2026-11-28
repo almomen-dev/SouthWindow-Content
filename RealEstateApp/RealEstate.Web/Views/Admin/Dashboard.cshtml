@@ -1,0 +1,1471 @@
+@model RealEstate.Web.ViewModels.AdminDashboardViewModel
+@{
+    var adminStatuses = Model.Properties.GroupBy(property => string.IsNullOrWhiteSpace(property.Status) ? "Other" : property.Status)
+        .Select(group => new { Name = group.Key, Count = group.Count() }).OrderByDescending(item => item.Count).ToList();
+    var adminTotalStatuses = Math.Max(1, adminStatuses.Sum(item => item.Count));
+    var adminPalette = new[] { "#00796b", "#36b59f", "#f0a443", "#7387a1", "#c6d5d1", "#d65f67" };
+    var adminOffset = 0d;
+    var adminSegments = new List<string>();
+    for (var i = 0; i < adminStatuses.Count; i++)
+    {
+        var end = adminOffset + adminStatuses[i].Count * 100d / adminTotalStatuses;
+        adminSegments.Add($"{adminPalette[i % adminPalette.Length]} {adminOffset:F2}% {end:F2}%");
+        adminOffset = end;
+    }
+    var adminDonut = adminSegments.Count == 0 ? "#e7efed 0% 100%" : string.Join(",", adminSegments);
+    var adminKpis = new[] { (Name: "Properties", Count: Model.TotalProperties), (Name: "Users", Count: Model.TotalUsers), (Name: "Pending approvals", Count: Model.PendingApprovals), (Name: "Testimonials", Count: Model.PublishedTestimonials) };
+    var adminKpiMax = Math.Max(1, adminKpis.Max(item => item.Count));
+}
+@{ ViewData["Title"] = "Admin Dashboard"; }
+
+@section Styles {
+    <style>
+* {
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: #f0f2f5;
+        }
+
+        /* ===== NAVBAR ===== */
+        .navbar-custom {
+            background: #ffffff !important;
+            padding: 0 !important;
+            min-height: 50px;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08) !important;
+            border-radius: 0 !important;
+        }
+
+        .navbar-custom .navbar-brand {
+            color: #004d40 !important;
+            font-size: 1.3rem !important;
+        }
+
+        .navbar-custom .navbar-brand img {
+            height: 34px !important;
+            width: auto !important;
+        }
+
+        .navbar-custom .navbar-nav .nav-link {
+            padding: 8px 22px !important;
+            font-size: 15px !important;
+            color: #004d40 !important;
+            border-radius: 30px !important;
+            transition: all 0.3s ease !important;
+            font-weight: 500 !important;
+            background: transparent !important;
+        }
+
+        .navbar-custom .navbar-nav .nav-link:hover {
+            background: rgba(0, 105, 92, 0.08) !important;
+            color: #004d40 !important;
+        }
+
+        .navbar-custom .navbar-nav .nav-link.active {
+            color: #00695c !important;
+            background: rgba(0, 105, 92, 0.08) !important;
+            font-weight: 600 !important;
+            box-shadow: none !important;
+        }
+
+        .top-gradient {
+            background: linear-gradient(90deg, #ffffff 0%, #ffffff 20%, #00695c 45%, #00695c 55%, #ffffff 80%, #ffffff 100%);
+            padding: 8px 0;
+        }
+
+        .top-gradient .date-text {
+            color: #ffffff;
+            font-weight: 500;
+            font-size: 15px;
+            text-shadow: 0 1px 4px rgba(0,0,0,0.3);
+        }
+
+        /* ===== NOTIFICATION & PROFILE ===== */
+        .nav-icons {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-icons .notification-btn {
+            position: relative;
+            width: 38px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #1a2a3a;
+            font-size: 1.1rem;
+        }
+
+        .nav-icons .notification-btn:hover {
+            background: #e9ecef;
+        }
+
+        .nav-icons .notification-btn .badge-dot {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 8px;
+            height: 8px;
+            background: #dc3545;
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+
+        .nav-icons .profile-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 4px 12px 4px 4px;
+            border-radius: 30px;
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: #1a2a3a;
+        }
+
+        .nav-icons .profile-btn:hover {
+            background: #e9ecef;
+        }
+
+        .nav-icons .profile-btn .avatar-sm {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #00695c;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.75rem;
+        }
+
+        .nav-icons .profile-btn span {
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        /* ===== PROFILE DROPDOWN ===== */
+        .profile-dropdown-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            border: 1px solid #e9ecef;
+            min-width: 240px;
+            padding: 8px 0;
+            display: none;
+            z-index: 1000;
+            margin-top: 8px;
+        }
+
+        .profile-dropdown-menu.show {
+            display: block;
+        }
+
+        .profile-dropdown-menu .dropdown-header {
+            padding: 12px 20px 16px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .profile-dropdown-menu .dropdown-header .user-name {
+            font-weight: 700;
+            color: #1a2a3a;
+            font-size: 0.95rem;
+        }
+
+        .profile-dropdown-menu .dropdown-header .user-email {
+            color: #6c757d;
+            font-size: 0.8rem;
+        }
+
+        .profile-dropdown-menu .dropdown-header .user-role {
+            font-size: 0.7rem;
+            color: #00695c;
+            font-weight: 600;
+        }
+
+        .profile-dropdown-menu .dropdown-item {
+            padding: 10px 20px;
+            color: #6c757d;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .profile-dropdown-menu .dropdown-item:hover {
+            background: rgba(0,105,92,0.06);
+            color: #00695c;
+        }
+
+        .profile-dropdown-menu .dropdown-item i {
+            font-size: 1rem;
+            width: 20px;
+        }
+
+        .profile-dropdown-menu .dropdown-divider {
+            height: 1px;
+            background: #e9ecef;
+            margin: 6px 0;
+        }
+
+        .profile-dropdown-menu .dropdown-item.danger {
+            color: #dc3545;
+        }
+
+        .profile-dropdown-menu .dropdown-item.danger:hover {
+            background: #fce4ec;
+            color: #c62828;
+        }
+
+        /* ===== DASHBOARD WRAPPER ===== */
+        .dashboard-wrapper {
+            display: flex;
+            min-height: calc(100vh - 50px);
+            margin-top: 10px;
+        }
+
+        /* ===== SIDEBAR ===== */
+        .dashboard-sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #00695c 0%, #004d40 50%, #002d26 100%);
+            border-right: 1px solid rgba(255,255,255,0.08);
+            padding: 24px 0;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+            height: calc(100vh - 60px);
+            position: sticky;
+            top: 60px;
+            overflow-y: auto;
+        }
+
+        .dashboard-sidebar.collapsed {
+            width: 60px;
+            padding: 24px 0;
+        }
+
+        .dashboard-sidebar.collapsed .sidebar-section .section-title {
+            display: none;
+        }
+
+        .dashboard-sidebar.collapsed .nav-link-dashboard span {
+            display: none;
+        }
+
+        .dashboard-sidebar.collapsed .nav-link-dashboard .badge-dash {
+            display: none;
+        }
+
+        .dashboard-sidebar.collapsed .nav-link-dashboard {
+            justify-content: center;
+            padding: 12px;
+        }
+
+        .dashboard-sidebar.collapsed .nav-link-dashboard i {
+            font-size: 1.3rem;
+            width: auto;
+        }
+
+        .dashboard-sidebar.collapsed .sidebar-toggle-btn .dashboard-label {
+            display: none;
+        }
+
+        .dashboard-sidebar.collapsed .sidebar-toggle-btn {
+            justify-content: center;
+            padding: 0 0 16px;
+        }
+
+        .dashboard-sidebar .sidebar-section {
+            padding: 0 16px;
+        }
+
+        .dashboard-sidebar .sidebar-section .section-title {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: rgba(255,255,255,0.5);
+            font-weight: 700;
+            margin: 20px 0 10px;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .dashboard-sidebar .nav-link-dashboard {
+            padding: 10px 16px;
+            color: rgba(255,255,255,0.7);
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            margin-bottom: 2px;
+            white-space: nowrap;
+            position: relative;
+        }
+
+        .dashboard-sidebar .nav-link-dashboard:hover {
+            background: rgba(255,255,255,0.08);
+            color: #ffffff;
+        }
+
+        .dashboard-sidebar .nav-link-dashboard.active {
+            background: rgba(255,255,255,0.12);
+            color: #ffffff;
+            font-weight: 600;
+            border-right: 3px solid #00a896;
+        }
+
+        .dashboard-sidebar .nav-link-dashboard i {
+            font-size: 1.1rem;
+            width: 22px;
+            text-align: center;
+            color: rgba(255,255,255,0.6);
+        }
+
+        .dashboard-sidebar .nav-link-dashboard.active i {
+            color: #00a896;
+        }
+
+        .dashboard-sidebar .nav-link-dashboard .badge-dash {
+            margin-left: auto;
+            background: linear-gradient(135deg, #00a896, #00695c);
+            color: white;
+            font-size: 0.65rem;
+            padding: 2px 10px;
+            border-radius: 12px;
+        }
+
+        .dashboard-sidebar .nav-link-dashboard .badge-dash.warning {
+            background: linear-gradient(135deg, #f59e0b, #fbbf24);
+        }
+
+        .dashboard-sidebar .nav-link-dashboard .badge-dash.danger {
+            background: linear-gradient(135deg, #dc3545, #ef4444);
+        }
+
+        /* ===== SIDEBAR TOGGLE ===== */
+        .sidebar-toggle-btn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px 16px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            margin-bottom: 16px;
+        }
+
+        .sidebar-toggle-btn .dashboard-label {
+            font-weight: 600;
+            color: rgba(255,255,255,0.8);
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .sidebar-toggle-btn .toggle-icon {
+            background: none;
+            border: none;
+            font-size: 1.3rem;
+            color: rgba(255,255,255,0.6);
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-toggle-btn .toggle-icon:hover {
+            background: rgba(255,255,255,0.08);
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .dashboard-main {
+            flex: 1;
+            padding: 24px 30px 30px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .dashboard-main .page-title {
+            font-weight: 800;
+            color: #1a2a3a;
+            font-size: 1.5rem;
+            margin-bottom: 4px;
+        }
+
+        .dashboard-main .page-subtitle {
+            color: #6c757d;
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+        }
+
+        /* ===== ADMIN BADGE ===== */
+        .admin-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 16px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: #00695c;
+            color: white;
+        }
+
+        /* ===== STATS CARDS ===== */
+        .stat-dash-card {
+            background: white;
+            border-radius: 16px;
+            padding: 22px 24px;
+            border: 1px solid #e9ecef;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-dash-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #00695c, #00a896);
+        }
+
+        .stat-dash-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.06);
+        }
+
+        .stat-dash-card .stat-number {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #1a2a3a;
+        }
+
+        .stat-dash-card .stat-label {
+            color: #6c757d;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .stat-dash-card .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: rgba(0,105,92,0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #00695c;
+            font-size: 1.3rem;
+        }
+
+        .stat-dash-card .stat-change {
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 2px 10px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-top: 4px;
+        }
+
+        .stat-change.up {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .stat-change.down {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        /* ===== SECTION CARDS ===== */
+        .section-card {
+            background: white;
+            border-radius: 16px;
+            border: 1px solid #e9ecef;
+            overflow: hidden;
+            height: 100%;
+        }
+
+        .section-card .section-header {
+            padding: 18px 24px;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .section-card .section-header h6 {
+            font-weight: 700;
+            color: #1a2a3a;
+            margin-bottom: 0;
+            font-size: 0.95rem;
+        }
+
+        .section-card .section-header a {
+            color: #00695c;
+            font-size: 0.8rem;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .section-card .section-header a:hover {
+            text-decoration: underline;
+        }
+
+        .section-card .section-body {
+            padding: 20px 24px;
+        }
+
+        /* ===== PENDING APPROVAL ITEM ===== */
+        .approval-item {
+            display: flex;
+            gap: 14px;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+            align-items: center;
+        }
+
+        .approval-item:last-child {
+            border-bottom: none;
+        }
+
+        .approval-item .approval-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #e9ecef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.8rem;
+            color: #6c757d;
+            flex-shrink: 0;
+        }
+
+        .approval-item .approval-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .approval-item .approval-info h6 {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #1a2a3a;
+            margin-bottom: 1px;
+        }
+
+        .approval-item .approval-info p {
+            color: #6c757d;
+            font-size: 0.78rem;
+            margin-bottom: 0;
+        }
+
+        .approval-item .approval-info .type-badge {
+            font-size: 0.6rem;
+            padding: 2px 10px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .type-badge.property {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .type-badge.user {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        .type-badge.report {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .approval-item .approval-actions {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .approval-item .approval-actions .btn-approve {
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            border: none;
+            background: #00695c;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .approval-item .approval-actions .btn-approve:hover {
+            background: #004d40;
+        }
+
+        .approval-item .approval-actions .btn-reject {
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            border: none;
+            background: #dc3545;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .approval-item .approval-actions .btn-reject:hover {
+            background: #c62828;
+        }
+
+        /* ===== REPORT ITEM ===== */
+        .report-item {
+            display: flex;
+            gap: 14px;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+            align-items: center;
+        }
+
+        .report-item:last-child {
+            border-bottom: none;
+        }
+
+        .report-item .report-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: #fce4ec;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #c62828;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .report-item .report-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .report-item .report-info h6 {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #1a2a3a;
+            margin-bottom: 1px;
+        }
+
+        .report-item .report-info p {
+            color: #6c757d;
+            font-size: 0.75rem;
+            margin-bottom: 0;
+        }
+
+        .report-item .report-status {
+            font-size: 0.6rem;
+            padding: 3px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .report-status.pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .report-status.resolved {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        /* ===== USER MANAGEMENT ===== */
+        .user-item {
+            display: flex;
+            gap: 12px;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+            align-items: center;
+        }
+
+        .user-item:last-child {
+            border-bottom: none;
+        }
+
+        .user-item .user-avatar-sm {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #00695c;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.7rem;
+            flex-shrink: 0;
+        }
+
+        .user-item .user-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .user-item .user-info h6 {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #1a2a3a;
+            margin-bottom: 0;
+        }
+
+        .user-item .user-info p {
+            color: #6c757d;
+            font-size: 0.7rem;
+            margin-bottom: 0;
+        }
+
+        .user-item .user-role-tag {
+            font-size: 0.55rem;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .user-role-tag.buyer {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .user-role-tag.seller {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        .user-role-tag.admin {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        /* ===== EVENT CARD ===== */
+        .event-item {
+            display: flex;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+            align-items: center;
+        }
+
+        .event-item:last-child {
+            border-bottom: none;
+        }
+
+        .event-item .event-date {
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .event-item .event-date .day {
+            font-weight: 700;
+            font-size: 1rem;
+            color: #00695c;
+            line-height: 1.2;
+        }
+
+        .event-item .event-date .month {
+            font-size: 0.55rem;
+            color: #6c757d;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .event-item .event-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .event-item .event-info h6 {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #1a2a3a;
+            margin-bottom: 1px;
+        }
+
+        .event-item .event-info p {
+            color: #6c757d;
+            font-size: 0.75rem;
+            margin-bottom: 0;
+        }
+
+        .event-item .event-status {
+            font-size: 0.55rem;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .event-status.upcoming {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        .event-status.ongoing {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .event-status.completed {
+            background: #e9ecef;
+            color: #6c757d;
+        }
+
+        /* ===== QUICK ACTIONS ===== */
+        .quick-action-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 18px 10px;
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: #1a2a3a;
+        }
+
+        .quick-action-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.06);
+            border-color: #00695c;
+            color: #00695c;
+        }
+
+        .quick-action-btn i {
+            font-size: 1.4rem;
+            color: #00695c;
+            margin-bottom: 6px;
+        }
+
+        .quick-action-btn span {
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        /* ===== SHORTCUT KEYS ===== */
+        .shortcut-keys {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .shortcut-keys kbd {
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 2px 10px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #1a2a3a;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @@media (max-width: 992px) {
+            .dashboard-sidebar {
+                width: 0;
+                padding: 0;
+                overflow: hidden;
+                border: none;
+                position: fixed;
+                top: 60px;
+                left: 0;
+                bottom: 0;
+                z-index: 99;
+                background: #004d40;
+                box-shadow: 4px 0 30px rgba(0,0,0,0.2);
+            }
+            .dashboard-sidebar.open {
+                width: 280px;
+                padding: 24px 0;
+                border-right: 1px solid rgba(255,255,255,0.08);
+            }
+            .dashboard-sidebar.collapsed {
+                width: 0;
+                padding: 0;
+            }
+            .dashboard-main {
+                padding: 20px;
+            }
+            .nav-icons .profile-btn span {
+                display: none;
+            }
+        }
+
+        @@media (max-width: 576px) {
+            .stat-dash-card .stat-number {
+                font-size: 1.5rem;
+            }
+            .dashboard-main {
+                padding: 14px;
+            }
+            .section-card .section-header {
+                padding: 14px 16px;
+            }
+            .section-card .section-body {
+                padding: 14px 16px;
+            }
+            .nav-icons .profile-btn {
+                padding: 4px 6px;
+            }
+            .nav-icons .profile-btn span {
+                display: none;
+            }
+        }
+    </style>
+}
+<div class="dashboard-wrapper">
+<!-- ===== SIDEBAR ===== -->
+<aside class="dashboard-sidebar" id="sidebar">
+<div class="sidebar-toggle-btn">
+<span class="dashboard-label" id="dashboardLabel">Dashboard / Admin</span>
+<button class="toggle-icon" id="sidebarToggle">
+<i class="bi bi-layout-sidebar"></i>
+</button>
+</div>
+<div class="sidebar-section">
+<div class="section-title">Main</div>
+<a class="nav-link-dashboard active" href="/Admin/Dashboard?portalNav=admin">
+<i class="bi bi-grid-1x2-fill"></i> <span>Dashboard</span>
+</a>
+<a class="nav-link-dashboard" href="/Properties/Index?portalNav=admin">
+<i class="bi bi-house"></i> <span>Properties</span>
+<span class="badge-dash">1.2k</span>
+</a>
+<a class="nav-link-dashboard" href="/Admin/Users?portalNav=admin">
+<i class="bi bi-people"></i> <span>Users</span>
+<span class="badge-dash">856</span>
+</a>
+<a class="nav-link-dashboard" href="/Admin/TestimonialModeration?portalNav=admin">
+<i class="bi bi-clock-history"></i> <span>Testimonials</span>
+<span class="badge-dash danger">24</span>
+</a>
+<a class="nav-link-dashboard" href="/Admin/ListingApprovals?portalNav=admin">
+<i class="bi bi-clock-history"></i> <span>Pending Approvals</span>
+<span class="badge-dash danger">24</span>
+</a>
+<a class="nav-link-dashboard" href="/Admin/DeveloperProgress?portalNav=admin">
+<i class="bi bi-building"></i> <span>Developer Progress</span>
+<span class="badge-dash">8</span>
+</a>
+<a class="nav-link-dashboard" href="/Admin/Analytics?portalNav=admin">
+<i class="bi bi-flag"></i> <span>Reports</span>
+<span class="badge-dash warning">5</span>
+</a>
+<a class="nav-link-dashboard" href="/Admin/Analytics?portalNav=admin">
+<i class="bi bi-flag"></i> <span>Analytics</span>
+<span class="badge-dash">Live</span>
+</a>
+</div>
+<div class="sidebar-section">
+<div class="section-title">Finance</div>
+<a class="nav-link-dashboard" href="/Tools/LoanEligibility?portalNav=admin">
+<i class="bi bi-credit-card"></i> <span>Credit Check</span>
+</a>
+<a class="nav-link-dashboard" href="/Tools/LoanCalculator?portalNav=admin">
+<i class="bi bi-pie-chart"></i> <span>Loan Calculator</span>
+</a>
+<a class="nav-link-dashboard" href="/Tools/RegistrationCostCalculator?portalNav=admin">
+<i class="bi bi-calculator"></i> <span>Reg Cost Calculator</span>
+</a>
+<a class="nav-link-dashboard" href="/Tools/FarCalculator?portalNav=admin">
+<i class="bi bi-calculator"></i> <span>FAR Calculator</span>
+<span class="badge-dash">F23</span>
+</a>
+</div>
+<div class="sidebar-section">
+<div class="section-title">Management</div>
+<a class="nav-link-dashboard" href="/Admin/Users?portalNav=admin">
+<i class="bi bi-person-plus"></i> <span>New Seller</span>
+</a>
+<a class="nav-link-dashboard" href="/Admin/TestimonialModeration?portalNav=admin">
+<i class="bi bi-star"></i> <span>Ratings</span>
+</a>
+<a class="nav-link-dashboard" href="/Events?portalNav=admin">
+<i class="bi bi-calendar-event"></i> <span>Events</span>
+<span class="badge-dash">3</span>
+</a>
+</div>
+<div class="sidebar-section">
+<div class="section-title">Settings</div>
+<a class="nav-link-dashboard" href="/Admin/Users?portalNav=admin">
+<i class="bi bi-gear"></i> <span>System Settings</span>
+</a>
+</div>
+<!-- Shortcut Keys -->
+<div style="padding: 20px 16px; border-top: 1px solid rgba(255,255,255,0.08); margin-top: 20px;">
+<p style="font-size: 0.65rem; color: rgba(255,255,255,0.4); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 1px;">Shortcut Keys</p>
+<div class="shortcut-keys">
+<kbd>F10</kbd> <span style="font-size: 0.65rem; color: rgba(255,255,255,0.5);">New Seller</span>
+<kbd>F21</kbd> <span style="font-size: 0.65rem; color: rgba(255,255,255,0.5);">Rating</span>
+<kbd>F22</kbd> <span style="font-size: 0.65rem; color: rgba(255,255,255,0.5);">Event</span>
+</div>
+</div>
+</aside>
+<!-- ===== MAIN CONTENT ===== -->
+<main class="dashboard-main" id="mainContent">
+<!-- Page Title with Badge -->
+<div class="d-flex align-items-center gap-3 flex-wrap">
+<div>
+<h4 class="page-title">Admin Dashboard</h4>
+<p class="page-subtitle">Overview and moderation panel for the entire platform</p>
+</div>
+<span class="admin-badge">
+<i class="bi bi-shield-fill-check"></i> Super Admin
+                </span>
+</div>
+<!-- Stats Row -->
+<div class="row g-3 mb-4">
+<div class="col-xl-3 col-lg-6 col-md-6 col-6">
+<div class="stat-dash-card d-flex justify-content-between align-items-center">
+<div>
+<div class="stat-number">@Model.TotalProperties.ToString("N0")</div>
+<div class="stat-label">Total Properties</div>
+<div class="stat-change up">↑ 24 this week</div>
+</div>
+<div class="stat-icon"><i class="bi bi-house"></i></div>
+</div>
+</div>
+<div class="col-xl-3 col-lg-6 col-md-6 col-6">
+<div class="stat-dash-card d-flex justify-content-between align-items-center">
+<div>
+<div class="stat-number">@Model.TotalUsers.ToString("N0")</div>
+<div class="stat-label">Total Users</div>
+<div class="stat-change up">↑ 12 this week</div>
+</div>
+<div class="stat-icon"><i class="bi bi-people"></i></div>
+</div>
+</div>
+<div class="col-xl-3 col-lg-6 col-md-6 col-6">
+<div class="stat-dash-card d-flex justify-content-between align-items-center">
+<div>
+<div class="stat-number">@Model.PendingApprovals</div>
+<div class="stat-label">Pending Approvals</div>
+<div class="stat-change down">↑ 8 new pending</div>
+</div>
+<div class="stat-icon"><i class="bi bi-clock-history"></i></div>
+</div>
+</div>
+<div class="col-xl-3 col-lg-6 col-md-6 col-6">
+<div class="stat-dash-card d-flex justify-content-between align-items-center">
+<div>
+<div class="stat-number">@Model.PublishedTestimonials</div>
+<div class="stat-label">Published Testimonials</div>
+<div class="stat-change down">↑ 2 new reports</div>
+</div>
+<div class="stat-icon"><i class="bi bi-flag"></i></div>
+</div>
+</div>
+</div>
+<style>
+    .admin-insight{background:#fff;border:1px solid #e2ebe8;border-radius:20px;padding:24px;height:100%;box-shadow:0 12px 32px rgba(18,55,48,.055)}.admin-insight h5{font-size:1.05rem;font-weight:750;color:#163b35;margin:0}.admin-insight p{font-size:.85rem;color:#758680;margin:.35rem 0 1.25rem}.admin-insight-grid{display:grid;grid-template-columns:180px 1fr;gap:24px;align-items:center;min-height:190px}.admin-donut{width:164px;height:164px;border-radius:50%;background:conic-gradient(@Html.Raw(adminDonut));position:relative;display:grid;place-items:center}.admin-donut:after{content:"";position:absolute;inset:18px;border-radius:50%;background:#fff}.admin-donut-center{position:relative;z-index:1;text-align:center;color:#173d36}.admin-donut-center strong{display:block;font-size:1.6rem}.admin-donut-center span{font-size:.72rem;color:#778680}.admin-legend{display:grid;gap:10px}.admin-legend-row,.admin-bar-label{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:.82rem;color:#596c66}.admin-legend-row strong,.admin-bar-label strong{color:#173d36}.admin-legend-name{display:flex;align-items:center;gap:9px}.admin-dot{width:9px;height:9px;border-radius:50%;background:var(--dot);flex:none}.admin-bars{display:grid;gap:16px}.admin-track{height:9px;border-radius:20px;background:#edf3f1;overflow:hidden;margin-top:6px}.admin-fill{height:100%;width:var(--bar);border-radius:inherit;background:linear-gradient(90deg,#00796b,#51c8b0)}@@media(max-width:767px){.admin-insight{padding:18px}.admin-insight-grid{grid-template-columns:130px 1fr;gap:16px}.admin-donut{width:124px;height:124px}.admin-donut:after{inset:14px}}
+</style>
+<section class="row g-4 mb-4" aria-label="Platform analytics">
+    <div class="col-xl-7"><div class="admin-insight"><h5>Listing moderation mix</h5><p>Current properties grouped by review status.</p><div class="admin-insight-grid">
+        <div class="admin-donut" role="img" aria-label="Listing moderation status"><div class="admin-donut-center"><strong>@Model.Properties.Count</strong><span>total listings</span></div></div>
+        <div class="admin-legend">
+            @if (adminStatuses.Count == 0) { <span class="text-muted small">No property status data yet.</span> }
+            @for (var i = 0; i < adminStatuses.Count; i++) { <div class="admin-legend-row"><span class="admin-legend-name"><i class="admin-dot" style="--dot:@adminPalette[i % adminPalette.Length]"></i>@adminStatuses[i].Name</span><strong>@adminStatuses[i].Count</strong></div> }
+        </div>
+    </div></div></div>
+    <div class="col-xl-5"><div class="admin-insight"><h5>Platform overview</h5><p>Scale of the key platform totals.</p><div class="admin-bars">
+        @foreach (var item in adminKpis) { <div><div class="admin-bar-label"><span>@item.Name</span><strong>@item.Count.ToString("N0")</strong></div><div class="admin-track"><div class="admin-fill" style="--bar:@(item.Count * 100d / adminKpiMax)%"></div></div></div> }
+    </div></div></div>
+</section>
+<div class="row g-4">
+<!-- ===== PENDING APPROVALS ===== -->
+<div class="col-lg-6">
+<div class="section-card">
+<div class="section-header">
+<h6><i class="bi bi-clock-history" style="color: #00695c; margin-right: 8px;"></i>Pending Approvals</h6>
+<a href="#">View All →</a>
+</div>
+<div class="section-body">
+<div class="approval-item">
+<div class="approval-avatar"><i class="bi bi-building"></i></div>
+<div class="approval-info">
+<h6>Luxury Apartment</h6>
+<p>Bashundhara, Dhaka · <span class="type-badge property">Property</span></p>
+</div>
+<div class="approval-actions">
+<button class="btn-approve">Approve</button>
+<button class="btn-reject">Reject</button>
+</div>
+</div>
+<div class="approval-item">
+<div class="approval-avatar"><i class="bi bi-person"></i></div>
+<div class="approval-info">
+<h6>Md. Rahim</h6>
+<p>New Seller Registration · <span class="type-badge user">User</span></p>
+</div>
+<div class="approval-actions">
+<button class="btn-approve">Approve</button>
+<button class="btn-reject">Reject</button>
+</div>
+</div>
+<div class="approval-item">
+<div class="approval-avatar"><i class="bi bi-flag"></i></div>
+<div class="approval-info">
+<h6>Inappropriate Content</h6>
+<p>Reported by Buyer · <span class="type-badge report">Report</span></p>
+</div>
+<div class="approval-actions">
+<button class="btn-approve">Resolve</button>
+<button class="btn-reject">Dismiss</button>
+</div>
+</div>
+<div class="approval-item">
+<div class="approval-avatar"><i class="bi bi-building"></i></div>
+<div class="approval-info">
+<h6>Commercial Shop</h6>
+<p>Gulshan, Dhaka · <span class="type-badge property">Property</span></p>
+</div>
+<div class="approval-actions">
+<button class="btn-approve">Approve</button>
+<button class="btn-reject">Reject</button>
+</div>
+</div>
+<div class="approval-item">
+<div class="approval-avatar"><i class="bi bi-person"></i></div>
+<div class="approval-info">
+<h6>Ms. Karim</h6>
+<p>New Seller Registration · <span class="type-badge user">User</span></p>
+</div>
+<div class="approval-actions">
+<button class="btn-approve">Approve</button>
+<button class="btn-reject">Reject</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- ===== RECENT REPORTS ===== -->
+<div class="col-lg-6">
+<div class="section-card">
+<div class="section-header">
+<h6><i class="bi bi-flag" style="color: #dc3545; margin-right: 8px;"></i>Recent Reports</h6>
+<a href="#">View All →</a>
+</div>
+<div class="section-body">
+<div class="report-item">
+<div class="report-icon"><i class="bi bi-exclamation-triangle"></i></div>
+<div class="report-info">
+<h6>Fake Listing Reported</h6>
+<p>Luxury Apartment · Reported by User123</p>
+</div>
+<span class="report-status pending">Pending</span>
+</div>
+<div class="report-item">
+<div class="report-icon"><i class="bi bi-person-x"></i></div>
+<div class="report-info">
+<h6>Spam User Reported</h6>
+<p>User: john_doe · Multiple reports</p>
+</div>
+<span class="report-status pending">Pending</span>
+</div>
+<div class="report-item">
+<div class="report-icon"><i class="bi bi-image-alt"></i></div>
+<div class="report-info">
+<h6>Inappropriate Image</h6>
+<p>Commercial Shop listing · Reported</p>
+</div>
+<span class="report-status resolved">Resolved</span>
+</div>
+<div class="report-item">
+<div class="report-icon"><i class="bi bi-chat-dots"></i></div>
+<div class="report-info">
+<h6>Scam Attempt Reported</h6>
+<p>Buyer reported suspicious seller</p>
+</div>
+<span class="report-status pending">Pending</span>
+</div>
+<div class="report-item">
+<div class="report-icon"><i class="bi bi-currency-dollar"></i></div>
+<div class="report-info">
+<h6>Price Manipulation</h6>
+<p>Multiple listings with fake prices</p>
+</div>
+<span class="report-status resolved">Resolved</span>
+</div>
+</div>
+</div>
+</div>
+<!-- ===== USER MANAGEMENT ===== -->
+<div class="col-lg-6">
+<div class="section-card">
+<div class="section-header">
+<h6><i class="bi bi-people" style="color: #00695c; margin-right: 8px;"></i>User Management</h6>
+<a href="/Admin/Users?portalNav=admin">Manage Users →</a>
+</div>
+<div class="section-body">
+<div class="user-item">
+<div class="user-avatar-sm">JR</div>
+<div class="user-info">
+<h6>John Rahim</h6>
+<p>john.rahim@@email.com</p>
+</div>
+<span class="user-role-tag buyer">Buyer</span>
+</div>
+<div class="user-item">
+<div class="user-avatar-sm">SK</div>
+<div class="user-info">
+<h6>Sarah Karim</h6>
+<p>sarah.karim@@email.com</p>
+</div>
+<span class="user-role-tag seller">Seller</span>
+</div>
+<div class="user-item">
+<div class="user-avatar-sm">MH</div>
+<div class="user-info">
+<h6>Md. Hussain</h6>
+<p>hussain.md@@email.com</p>
+</div>
+<span class="user-role-tag admin">Admin</span>
+</div>
+<div class="user-item">
+<div class="user-avatar-sm">AK</div>
+<div class="user-info">
+<h6>Ahmed Khan</h6>
+<p>ahmed.khan@@email.com</p>
+</div>
+<span class="user-role-tag buyer">Buyer</span>
+</div>
+<div class="user-item">
+<div class="user-avatar-sm">FR</div>
+<div class="user-info">
+<h6>Fatima Rahman</h6>
+<p>fatima.r@@email.com</p>
+</div>
+<span class="user-role-tag seller">Seller</span>
+</div>
+</div>
+</div>
+</div>
+<!-- ===== EVENT MANAGEMENT ===== -->
+<div class="col-lg-6">
+<div class="section-card">
+<div class="section-header">
+<h6><i class="bi bi-calendar-event" style="color: #00695c; margin-right: 8px;"></i>Event Management</h6>
+<a href="#">Create Event →</a>
+</div>
+<div class="section-body">
+<div class="event-item">
+<div class="event-date">
+<div class="day">15</div>
+<div class="month">AUG</div>
+</div>
+<div class="event-info">
+<h6>Property Expo 2026</h6>
+<p>BICC, Dhaka · 10:00 AM - 6:00 PM</p>
+</div>
+<span class="event-status upcoming">Upcoming</span>
+</div>
+<div class="event-item">
+<div class="event-date">
+<div class="day">20</div>
+<div class="month">AUG</div>
+</div>
+<div class="event-info">
+<h6>Real Estate Webinar</h6>
+<p>Online · 3:00 PM - 5:00 PM</p>
+</div>
+<span class="event-status ongoing">Ongoing</span>
+</div>
+<div class="event-item">
+<div class="event-date">
+<div class="day">05</div>
+<div class="month">AUG</div>
+</div>
+<div class="event-info">
+<h6>Networking Meetup</h6>
+<p>Gulshan Club · 7:00 PM - 10:00 PM</p>
+</div>
+<span class="event-status completed">Completed</span>
+</div>
+<div class="event-item">
+<div class="event-date">
+<div class="day">28</div>
+<div class="month">AUG</div>
+</div>
+<div class="event-info">
+<h6>Property Investment Summit</h6>
+<p>Radisson Blu · 9:00 AM - 5:00 PM</p>
+</div>
+<span class="event-status upcoming">Upcoming</span>
+</div>
+<div class="event-item">
+<div class="event-date">
+<div class="day">02</div>
+<div class="month">SEP</div>
+</div>
+<div class="event-info">
+<h6>Broker Training Session</h6>
+<p>Online · 2:00 PM - 4:00 PM</p>
+</div>
+<span class="event-status upcoming">Upcoming</span>
+</div>
+</div>
+</div>
+</div>
+<!-- ===== QUICK ACTIONS ===== -->
+<div class="col-lg-12">
+<div class="section-card">
+<div class="section-header">
+<h6><i class="bi bi-lightning-fill" style="color: #00695c; margin-right: 8px;"></i>Quick Actions</h6>
+</div>
+<div class="section-body">
+<div class="row g-2">
+<div class="col-md-2 col-4">
+<a class="quick-action-btn" href="#" id="newSellerBtn">
+<i class="bi bi-person-plus"></i>
+<span>New Seller <small style="display:block;font-size:0.55rem;color:#6c757d;">F10</small></span>
+</a>
+</div>
+<div class="col-md-2 col-4">
+<a class="quick-action-btn" href="#" id="ratingBtn">
+<i class="bi bi-star"></i>
+<span>Manage Ratings <small style="display:block;font-size:0.55rem;color:#6c757d;">F21</small></span>
+</a>
+</div>
+<div class="col-md-2 col-4">
+<a class="quick-action-btn" href="#" id="eventBtn">
+<i class="bi bi-calendar-plus"></i>
+<span>Create Event <small style="display:block;font-size:0.55rem;color:#6c757d;">F22</small></span>
+</a>
+</div>
+<div class="col-md-2 col-4">
+<a class="quick-action-btn" href="#">
+<i class="bi bi-house"></i>
+<span>Manage Properties</span>
+</a>
+</div>
+<div class="col-md-2 col-4">
+<a class="quick-action-btn" href="#">
+<i class="bi bi-people"></i>
+<span>Manage Users</span>
+</a>
+</div>
+<div class="col-md-2 col-4">
+<a class="quick-action-btn" href="#">
+<i class="bi bi-gear"></i>
+<span>Settings</span>
+</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+@section Scripts {
+    <script>
+// ===== PROFILE DROPDOWN =====
+        const profileBtn = document.getElementById('profileBtn');
+        const profileDropdown = document.getElementById('profileDropdown');
+
+        if (profileBtn && profileDropdown) {
+        profileBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            profileDropdown.classList.toggle('show');
+        });
+
+        document.addEventListener('click', function(e) {
+            if (!profileBtn.contains(e.target) && !profileDropdown.contains(e.target)) {
+                profileDropdown.classList.remove('show');
+            }
+        });
+        }
+
+        // ===== SIDEBAR TOGGLE =====
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const sidebar = document.getElementById('sidebar');
+        if (sidebarToggle && sidebar) {
+            const role = (sidebar.querySelector('.dashboard-label')?.textContent || 'portal').split('/').pop().trim().toLowerCase();
+            const storageKey = `southwindow.dashboard-sidebar.${role}`;
+            const applyCollapsed = collapsed => sidebar.classList.toggle('collapsed', collapsed);
+            try { applyCollapsed(localStorage.getItem(storageKey) === 'collapsed'); } catch { }
+            sidebarToggle.addEventListener('click', function() {
+                if (window.innerWidth <= 992) {
+                    sidebar.classList.toggle('open');
+                } else {
+                    const collapsed = !sidebar.classList.contains('collapsed');
+                    applyCollapsed(collapsed);
+                    try { localStorage.setItem(storageKey, collapsed ? 'collapsed' : 'expanded'); } catch { }
+                }
+            });
+            document.addEventListener('click', function(e) {
+                if (window.innerWidth <= 992 && !sidebar.contains(e.target) && !sidebarToggle.contains(e.target)) {
+                    sidebar.classList.remove('open');
+                }
+            });
+        }
+
+        // ===== QUICK ACTION BUTTONS =====
+        document.getElementById('newSellerBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            alert('New Seller Registration (F10)');
+        });
+
+        document.getElementById('ratingBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            alert('Manage Ratings (F21)');
+        });
+
+        document.getElementById('eventBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            alert('Create Event (F22)');
+        });
+
+        
+
+        // ===== AUTO-HIGHLIGHT NAVBAR =====
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentPage = window.location.pathname.split('/').pop() || '/Home/Index';
+            const navLinks = document.querySelectorAll('.navbar .nav-link');
+            navLinks.forEach(link => {
+                const href = link.getAttribute('href');
+                if (href === currentPage) {
+                    link.classList.add('active');
+                } else {
+                    link.classList.remove('active');
+                }
+            });
+        });
+    </script>
+}

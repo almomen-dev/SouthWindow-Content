@@ -1,0 +1,6 @@
+@model List<RealEstate.Web.ViewModels.SellerInquiryViewModel>
+@{ ViewData["Title"] = "Leads"; }
+<div class="container-fluid p-4"><h1 class="h3 fw-bold">Leads & Inquiries</h1><p class="text-muted">Messages sent about your listings.</p>
+    @if (Model.Count == 0) { <div class="alert alert-light border">No inquiries have arrived for your listings yet.</div> }
+    <div class="row g-3">@foreach (var lead in Model) { <div class="col-xl-6"><article class="card border-0 shadow-sm rounded-4"><div class="card-body"><div class="d-flex justify-content-between"><div><h2 class="h5 fw-bold">@lead.FullName</h2><div class="text-muted">@lead.PropertyTitle · @lead.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, h:mm tt")</div></div><span class="badge text-bg-@(lead.IsResolved ? "secondary" : "success")">@(lead.IsResolved ? "Resolved" : "Open")</span></div><h3 class="h6 mt-3">@lead.Subject</h3><p>@lead.Message</p><a href="mailto:@lead.Email?subject=@Uri.EscapeDataString("Re: " + lead.Subject)" class="btn btn-outline-success btn-sm">Reply by email</a> <a href="tel:@lead.Phone" class="btn btn-outline-secondary btn-sm">Call @lead.Phone</a></div></article></div> }</div>
+</div>

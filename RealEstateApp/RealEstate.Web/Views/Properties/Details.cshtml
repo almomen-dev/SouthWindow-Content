@@ -1,0 +1,240 @@
+@model RealEstate.Web.ViewModels.PropertyDetailsViewModel
+@{ ViewData["Title"] = Model.Title; var avgRating = Model.Reviews.Count == 0 ? 0 : Model.Reviews.Average(r => r.OverallRating); var chartMax = Model.PriceHistory.Count == 0 ? 1 : Math.Max(1m, Model.PriceHistory.Max(h => h.Price)); }
+@section Styles { <style>
+
+        /* Gallery */
+        .gallery-main img {
+            width: 100%;
+            height: 450px;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+        .gallery-thumbs img {
+            width: 100%;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .gallery-thumbs img:hover {
+            opacity: 0.8;
+            transform: scale(1.02);
+        }
+        .gallery-thumbs .col-3 {
+            padding: 0 6px;
+        }
+
+        /* Seller Badge */
+        .seller-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        .seller-badge.owner {
+            background: #d4edda;
+            color: #155724;
+        }
+        .seller-badge.broker {
+            background: #cce5ff;
+            color: #004085;
+        }
+        .seller-badge.developer {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        /* Legal Docs */
+        .legal-doc {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        .legal-doc:last-child {
+            border-bottom: none;
+        }
+        .legal-doc .doc-status {
+            font-size: 1.2rem;
+        }
+        .legal-doc .doc-status.verified {
+            color: #28a745;
+        }
+        .legal-doc .doc-status.missing {
+            color: #dc3545;
+        }
+        .legal-doc .doc-status.pending {
+            color: #ffc107;
+        }
+
+        /* Amenities */
+        .amenity-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .amenity-item i {
+            font-size: 1.2rem;
+            color: #006169;
+            width: 30px;
+        }
+
+        /* Booking Widget */
+        .booking-widget {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+        }
+        .booking-widget .time-slot {
+            display: inline-block;
+            padding: 8px 16px;
+            margin: 4px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .booking-widget .time-slot:hover {
+            border-color: #006169;
+            background: #e8f5f5;
+        }
+        .booking-widget .time-slot.booked {
+            background: #f0f0f0;
+            color: #999;
+            cursor: not-allowed;
+        }
+        .booking-widget .time-slot.selected {
+            border-color: #006169;
+            background: #006169;
+            color: white;
+        }
+
+        /* Rating Stars */
+        .rating-stars {
+            color: #ffc107;
+            font-size: 1.3rem;
+        }
+        .rating-stars .empty {
+            color: #ddd;
+        }
+
+        /* Price Chart Placeholder */
+        .price-chart {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #006169;
+        }
+        .timeline-item {
+            position: relative;
+            padding-bottom: 24px;
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -26px;
+            top: 4px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #006169;
+            border: 2px solid white;
+            box-shadow: 0 0 0 2px #006169;
+        }
+        .timeline-item .year {
+            font-weight: 700;
+            color: #006169;
+        }
+        .timeline-item .label {
+            font-weight: 600;
+            color: #1a2a3a;
+        }
+
+        /* Similar Properties */
+        .similar-card {
+            transition: all 0.3s ease;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .similar-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        }
+        .similar-card img {
+            height: 180px;
+            object-fit: cover;
+            width: 100%;
+        }
+        .similar-card .price {
+            color: #006169;
+            font-weight: 700;
+        }
+
+        @@media (max-width: 768px) {
+            .gallery-main img {
+                height: 250px;
+            }
+            .gallery-thumbs img {
+                height: 70px;
+            }
+        }
+    
+    .property-detail-page .detail-gallery-main { width:100%; height:450px; object-fit:cover; border-radius:12px; }
+    .property-detail-page .document-link { color:inherit; text-decoration:none; }
+    .property-detail-page .review-item { border-bottom:1px solid #edf0f2; padding:14px 0; }
+    @@media(max-width:768px){.property-detail-page .detail-gallery-main{height:250px}}
+</style> }
+<div class="property-detail-page">
+<section class="py-4"><div class="container px-4 px-lg-5">
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li><li class="breadcrumb-item"><a asp-action="Index" asp-route-portalNav="@Context.Request.Query["portalNav"]">Properties</a></li><li class="breadcrumb-item active" aria-current="page">@Model.Title</li></ol></nav>
+<div class="d-flex flex-wrap justify-content-between align-items-start mb-3"><div><h1 class="h2 fw-bold">@Model.Title</h1><p class="text-muted"><i class="bi bi-geo-alt"></i> @Model.Address, @Model.Area, @Model.City</p></div><div class="text-md-end"><div class="property-price" style="font-size:2rem;font-weight:700;color:#006169">৳ @Model.Price.ToString("N0")</div><span class="badge bg-primary">@Model.ListingType</span></div></div>
+<div class="mb-3"><span class="seller-badge"><i class="bi bi-shield-check"></i> Verified Listing</span><span class="badge bg-info text-white ms-2">@Model.ConditionStatus</span>@if (Model.IsSold) { <span class="badge bg-secondary ms-2">Sold</span> }</div>
+<div class="row g-4"><div class="col-lg-8">
+<div class="gallery-main mb-3"><img id="mainImage" class="detail-gallery-main" src="@(Model.Images.FirstOrDefault() ?? "/assets/home.jpg")" alt="@Model.Title" /></div>
+@if(Model.Images.Count > 1){<div class="gallery-thumbs row g-1 mb-4">@foreach(var image in Model.Images){<div class="col-3"><img src="@image" alt="@Model.Title photo" onclick="changePropertyImage(this.src)" /></div>}</div>}
+<div class="card border-0 shadow-sm rounded-4 p-4 mb-4"><div class="d-flex justify-content-between align-items-center mb-3"><h2 class="h5 fw-bold mb-0"><i class="bi bi-clock-history text-success"></i> Property Timeline</h2><a asp-action="Timeline" asp-route-id="@Model.Id" asp-route-portalNav="@Context.Request.Query["portalNav"]" class="btn btn-success rounded-pill px-3"><i class="bi bi-clock-history"></i> View Full Timeline</a></div>
+@if(Model.Timeline.Count == 0){<p class="text-muted mb-0">No timeline events have been published for this property.</p>}else{<div class="timeline">@foreach(var item in Model.Timeline.OrderByDescending(e=>e.EventDate).Take(4)){<div class="timeline-item"><span class="year">@item.EventDate.ToLocalTime().ToString("yyyy")</span> - <span class="label">@item.Title</span><p class="text-muted small mb-0">@item.Description</p></div>}</div>}
+</div>
+<div class="card border-0 shadow-sm rounded-4 p-4 mb-4"><h2 class="h5 fw-bold mb-3"><i class="bi bi-grid-3x3-gap-fill text-success"></i> Property Features</h2><div class="row"><div class="col-md-6">
+<div class="amenity-item"><i class="bi bi-house"></i> @Model.Type</div><div class="amenity-item"><i class="bi bi-arrows-expand"></i> @Model.SizeSqft.ToString("N0") sqft</div><div class="amenity-item"><i class="bi bi-building"></i> @(string.IsNullOrWhiteSpace(Model.FloorLevel) ? "Floor not listed" : Model.FloorLevel)</div><div class="amenity-item"><i class="bi bi-door-open"></i> @(Model.Bedrooms > 0 ? $"{Model.Bedrooms} bedrooms" : "Bedrooms not applicable")</div>
+</div><div class="col-md-6"><div class="amenity-item"><i class="bi bi-droplet"></i> @Model.Bathrooms bathrooms</div><div class="amenity-item"><i class="bi bi-car-front"></i> @Model.ParkingSpaces parking spaces</div>@if(Model.HasBalcony){<div class="amenity-item"><i class="bi bi-sun"></i> Balcony</div>}@if(Model.HasGarden){<div class="amenity-item"><i class="bi bi-tree"></i> Garden</div>}@if(Model.HasPool){<div class="amenity-item"><i class="bi bi-water"></i> Swimming pool</div>}@if(Model.HasSecurity){<div class="amenity-item"><i class="bi bi-shield-lock"></i> Security</div>}@if(Model.HasElevator){<div class="amenity-item"><i class="bi bi-arrow-up-square"></i> Elevator</div>}@if(Model.IsFurnished){<div class="amenity-item"><i class="bi bi-lamp"></i> Furnished</div>}@if(Model.HasCctv){<div class="amenity-item"><i class="bi bi-camera-video"></i> CCTV</div>}</div></div></div>
+<div class="card border-0 shadow-sm rounded-4 p-4 mb-4"><h2 class="h5 fw-bold mb-3"><i class="bi bi-file-check text-success"></i> Legal Documents</h2>@if(Model.LegalDocuments.Count==0){<p class="text-muted mb-0">The seller has not added legal-document information.</p>}else{foreach(var doc in Model.LegalDocuments){<div class="legal-doc"><span>@if(!string.IsNullOrWhiteSpace(doc.FileUrl)){<a class="document-link" href="@doc.FileUrl" target="_blank" rel="noopener"><i class="bi bi-file-text"></i> @doc.DocumentName</a>}else{<span><i class="bi bi-file-text"></i> @doc.DocumentName</span>}</span><span class="doc-status @(doc.Status=="Verified"?"verified":doc.Status=="Missing"?"missing":"pending")"><i class="bi @(doc.Status=="Verified"?"bi-check-circle-fill":doc.Status=="Missing"?"bi-x-circle-fill":"bi-clock-fill")"></i> @doc.Status</span></div>}}</div>
+<div class="card border-0 shadow-sm rounded-4 p-4 mb-4"><h2 class="h5 fw-bold mb-3"><i class="bi bi-graph-up text-success"></i> Price History</h2>@if(Model.PriceHistory.Count==0){<p class="text-muted mb-0">Price history is not available yet.</p>}else{<div class="price-chart"><p class="text-muted mb-2">Recorded listing price changes</p><div style="display:flex;align-items:flex-end;justify-content:space-around;height:180px;padding:10px 0">@foreach(var history in Model.PriceHistory.OrderBy(h=>h.RecordedAt)){var barHeight=Math.Max(18,(int)(history.Price/chartMax*130));<div style="text-align:center;flex:1;min-width:45px"><div title="@history.ChangeNote" style="height:@(barHeight)px;width:30px;background:#006169;border-radius:4px 4px 0 0;margin:0 auto"></div><small>@history.RecordedAt.ToLocalTime().ToString("MMM yy")</small><div style="font-size:.7rem;font-weight:600">৳@history.Price.ToString("N0")</div></div>}</div></div>}</div>
+<div class="card border-0 shadow-sm rounded-4 p-4 mb-4"><div class="d-flex flex-wrap justify-content-between align-items-center gap-3"><div><h2 class="h5 fw-bold mb-1"><i class="bi bi-star-fill text-warning"></i> Property Reviews</h2>@if(Model.Reviews.Count>0){<div class="rating-stars">@avgRating.ToString("0.0") / 5 <span class="small text-muted">(@Model.Reviews.Count reviews)</span></div>}else{<small class="text-muted">No public reviews yet.</small>}</div><a asp-action="Reviews" asp-route-id="@Model.Id" class="btn btn-outline-success rounded-pill">See All Reviews</a></div>@foreach(var review in Model.Reviews.Take(3)){<div class="review-item"><div class="d-flex justify-content-between"><strong>Verified buyer</strong><span class="text-warning">@(new string('★', Math.Clamp(review.OverallRating,0,5)))</span></div><p class="mb-1">@review.Comment</p><small class="text-muted">@review.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</small></div>}</div>
+</div><aside class="col-lg-4">
+<div class="card border-0 shadow-sm rounded-4 p-4 mb-4"><h2 class="h5 fw-bold mb-3"><i class="bi bi-calendar-check text-success"></i> Book a Visit</h2><div class="booking-widget"><p class="small text-muted">Arrange a viewing with the property team.</p><div class="d-grid"><a asp-controller="Buyer" asp-action="VisitBooking" class="btn btn-success rounded-pill py-2"><i class="bi bi-calendar-plus"></i> Go to Visit Booking</a></div></div></div>
+<div class="card border-0 shadow-sm rounded-4 p-4 mb-4"><h2 class="h5 fw-bold mb-3"><i class="bi bi-file-pdf text-success"></i> Property Documents & Media</h2><div class="d-grid gap-2">@if(!string.IsNullOrWhiteSpace(Model.BrochureUrl)){<a href="@Model.BrochureUrl" class="btn btn-success rounded-pill py-2" target="_blank" rel="noopener"><i class="bi bi-download"></i> Download Brochure</a>}else{<span class="small text-muted">No brochure provided.</span>}@if(!string.IsNullOrWhiteSpace(Model.VideoOrTourUrl)){<a href="@Model.VideoOrTourUrl" target="_blank" rel="noopener" class="btn btn-outline-secondary rounded-pill py-2"><i class="bi bi-play-circle"></i> Virtual Tour</a>}</div></div>
+<div class="card border-0 shadow-sm rounded-4 p-4 mb-4" style="background:linear-gradient(135deg,#006169,#008080);color:white"><h2 class="h5 fw-bold mb-2"><i class="bi bi-calculator"></i> Check Loan Eligibility</h2><p class="small">Estimate financing for this property.</p><a asp-controller="Tools" asp-action="LoanEligibility" class="btn btn-light rounded-pill py-2">Calculate Now <i class="bi bi-arrow-right"></i></a></div>
+<div class="card border-0 shadow-sm rounded-4 p-4"><h2 class="h5 fw-bold mb-3"><i class="bi bi-share text-success"></i> Share</h2><div class="d-flex gap-2"><a class="btn btn-outline-secondary rounded-circle" href="https://www.facebook.com/sharer/sharer.php?u=@Uri.EscapeDataString(Context.Request.Scheme+"://"+Context.Request.Host+Context.Request.Path+Context.Request.QueryString)" aria-label="Share on Facebook"><i class="bi bi-facebook"></i></a><button class="btn btn-outline-secondary rounded-circle" type="button" id="copyPropertyUrl" aria-label="Copy property link"><i class="bi bi-link-45deg"></i></button></div></div>
+</aside></div>
+@if(Model.SimilarProperties.Count>0){<section class="mt-5"><h2 class="h4 fw-bold mb-3">Similar Properties</h2><div class="row g-3">@foreach(var property in Model.SimilarProperties){<div class="col-md-3 col-6"><a asp-action="Details" asp-route-id="@property.Id" class="card similar-card border-0 shadow-sm text-decoration-none"><img src="@(property.Image??"/assets/home.jpg")" alt="@property.Title"/><div class="card-body p-3"><h3 class="h6 fw-bold mb-1">@property.Title</h3><p class="text-muted small mb-1">@property.Area</p><div class="price">৳ @property.Price.ToString("N0")</div></div></a></div>}</div></section>}
+</div></section>
+</div>
+@section Scripts { <script>
+function changePropertyImage(src){const main=document.getElementById('mainImage');if(main)main.src=src;}
+document.getElementById('copyPropertyUrl')?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.href);}catch{prompt('Copy property link',location.href);}});
+document.addEventListener('keydown',e=>{if(e.key==='F9'){e.preventDefault();document.querySelector('.timeline')?.scrollIntoView({behavior:'smooth'});}});
+</script> }

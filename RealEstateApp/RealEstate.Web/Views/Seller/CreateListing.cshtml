@@ -1,0 +1,1322 @@
+@model RealEstate.Web.ViewModels.SellerCreateListingViewModel
+@{ ViewData["Title"] = "Add New Listing"; }
+@section Styles {
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: #f0f2f5;
+        }
+
+        /* ===== NAVBAR ===== */
+        .navbar-custom {
+            background: #ffffff !important;
+            padding: 0 !important;
+            min-height: 50px;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08) !important;
+            border-radius: 0 !important;
+        }
+
+        .navbar-custom .navbar-brand {
+            color: #004d40 !important;
+            font-size: 1.3rem !important;
+        }
+
+        .navbar-custom .navbar-brand img {
+            height: 34px !important;
+            width: auto !important;
+        }
+
+        .navbar-custom .navbar-nav .nav-link {
+            padding: 8px 22px !important;
+            font-size: 15px !important;
+            color: #004d40 !important;
+            border-radius: 30px !important;
+            transition: all 0.3s ease !important;
+            font-weight: 500 !important;
+            background: transparent !important;
+        }
+
+        .navbar-custom .navbar-nav .nav-link:hover {
+            background: rgba(0, 105, 92, 0.08) !important;
+            color: #004d40 !important;
+        }
+
+        .navbar-custom .navbar-nav .nav-link.active {
+            color: #00695c !important;
+            background: rgba(0, 105, 92, 0.08) !important;
+            font-weight: 600 !important;
+            box-shadow: none !important;
+        }
+
+        .top-gradient {
+            background: linear-gradient(90deg, #ffffff 0%, #ffffff 20%, #00695c 45%, #00695c 55%, #ffffff 80%, #ffffff 100%);
+            padding: 8px 0;
+        }
+
+        .top-gradient .date-text {
+            color: #ffffff;
+            font-weight: 500;
+            font-size: 15px;
+            text-shadow: 0 1px 4px rgba(0,0,0,0.3);
+        }
+
+        /* ===== NOTIFICATION & PROFILE ===== */
+        .nav-icons {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-icons .notification-btn {
+            position: relative;
+            width: 38px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #1a2a3a;
+            font-size: 1.1rem;
+        }
+
+        .nav-icons .notification-btn:hover {
+            background: #e9ecef;
+        }
+
+        .nav-icons .notification-btn .badge-dot {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 8px;
+            height: 8px;
+            background: #dc3545;
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+
+        .nav-icons .profile-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 4px 12px 4px 4px;
+            border-radius: 30px;
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: #1a2a3a;
+        }
+
+        .nav-icons .profile-btn:hover {
+            background: #e9ecef;
+        }
+
+        .nav-icons .profile-btn .avatar-sm {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #00695c;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.75rem;
+        }
+
+        .nav-icons .profile-btn span {
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        /* ===== PROFILE DROPDOWN ===== */
+        .profile-dropdown-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            border: 1px solid #e9ecef;
+            min-width: 240px;
+            padding: 8px 0;
+            display: none;
+            z-index: 1000;
+            margin-top: 8px;
+        }
+
+        .profile-dropdown-menu.show {
+            display: block;
+        }
+
+        .profile-dropdown-menu .dropdown-header {
+            padding: 12px 20px 16px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .profile-dropdown-menu .dropdown-header .user-name {
+            font-weight: 700;
+            color: #1a2a3a;
+            font-size: 0.95rem;
+        }
+
+        .profile-dropdown-menu .dropdown-header .user-email {
+            color: #6c757d;
+            font-size: 0.8rem;
+        }
+
+        .profile-dropdown-menu .dropdown-header .user-role {
+            font-size: 0.7rem;
+            color: #00695c;
+            font-weight: 600;
+        }
+
+        .profile-dropdown-menu .dropdown-item {
+            padding: 10px 20px;
+            color: #6c757d;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .profile-dropdown-menu .dropdown-item:hover {
+            background: rgba(0,105,92,0.06);
+            color: #00695c;
+        }
+
+        .profile-dropdown-menu .dropdown-item i {
+            font-size: 1rem;
+            width: 20px;
+        }
+
+        .profile-dropdown-menu .dropdown-divider {
+            height: 1px;
+            background: #e9ecef;
+            margin: 6px 0;
+        }
+
+        .profile-dropdown-menu .dropdown-item.danger {
+            color: #dc3545;
+        }
+
+        .profile-dropdown-menu .dropdown-item.danger:hover {
+            background: #fce4ec;
+            color: #c62828;
+        }
+
+        /* ===== PAGE HEADER ===== */
+        .page-header {
+            background: white;
+            padding: 24px 30px;
+            border-bottom: 1px solid #e9ecef;
+            margin-top: 20px;
+        }
+
+        .page-header h4 {
+            font-weight: 800;
+            color: #1a2a3a;
+            margin-bottom: 4px;
+        }
+
+        .page-header p {
+            color: #6c757d;
+            margin-bottom: 0;
+            font-size: 0.95rem;
+        }
+
+        /* ===== STEPPER ===== */
+        .stepper-wrapper {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            position: relative;
+            padding: 0 20px;
+        }
+
+        .stepper-wrapper::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 40px;
+            right: 40px;
+            height: 2px;
+            background: #e9ecef;
+            z-index: 0;
+        }
+
+        .stepper-wrapper .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+            flex: 1;
+        }
+
+        .stepper-wrapper .step .step-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #e9ecef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: #6c757d;
+            transition: all 0.3s ease;
+            border: 2px solid #e9ecef;
+        }
+
+        .stepper-wrapper .step.active .step-circle {
+            background: #00695c;
+            color: white;
+            border-color: #00695c;
+            box-shadow: 0 4px 15px rgba(0,105,92,0.3);
+        }
+
+        .stepper-wrapper .step.completed .step-circle {
+            background: #00a896;
+            color: white;
+            border-color: #00a896;
+        }
+
+        .stepper-wrapper .step .step-label {
+            font-size: 0.7rem;
+            color: #6c757d;
+            margin-top: 6px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .stepper-wrapper .step.active .step-label {
+            color: #00695c;
+        }
+
+        .stepper-wrapper .step.completed .step-label {
+            color: #00a896;
+        }
+
+        /* ===== FORM CONTAINER ===== */
+        .form-container {
+            background: white;
+            border-radius: 16px;
+            border: 1px solid #e9ecef;
+            padding: 30px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .form-container .step-content {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .form-container .step-content.active {
+            display: block;
+        }
+
+        @@keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-container .step-title {
+            font-weight: 700;
+            color: #1a2a3a;
+            font-size: 1.2rem;
+            margin-bottom: 4px;
+        }
+
+        .form-container .step-subtitle {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+
+        .form-container .form-label {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #1a2a3a;
+        }
+
+        .form-container .form-control,
+        .form-container .form-select {
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            padding: 10px 14px;
+            transition: all 0.3s ease;
+        }
+
+        .form-container .form-control:focus,
+        .form-container .form-select:focus {
+            border-color: #00695c;
+            box-shadow: 0 0 0 0.2rem rgba(0,105,92,0.1);
+        }
+
+        .form-container .form-control.is-invalid {
+            border-color: #dc3545;
+        }
+
+        .form-container .form-control.is-valid {
+            border-color: #00a896;
+        }
+
+        /* ===== MAP PLACEHOLDER ===== */
+        .map-placeholder {
+            width: 100%;
+            height: 320px;
+            background: #eef4f3;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #d8e5e2;
+            position: relative;
+        }
+        #propertyMap { width: 100%; height: 100%; z-index: 1; }
+        .map-caption { color: #657a78; font-size: .85rem; margin-top: .5rem; }
+        .map-unavailable { padding: 1rem; color: #526663; }
+        .submit-feedback { position: sticky; top: .5rem; z-index: 20; box-shadow: 0 8px 24px rgba(18, 52, 48, .12); }
+        .map-coordinates { font-variant-numeric: tabular-nums; color: #526663; font-size: .85rem; }
+        .leaflet-container { font: inherit; }
+        .leaflet-control-attribution { font-size: 10px !important;
+        }
+
+        /* ===== PHOTO UPLOAD ===== */
+        .photo-upload-area {
+            border: 2px dashed #ced4da;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: #f8f9fa;
+        }
+
+        .photo-upload-area:hover {
+            border-color: #00695c;
+            background: rgba(0,105,92,0.02);
+        }
+
+        .photo-upload-area i {
+            font-size: 2.5rem;
+            color: #00695c;
+        }
+
+        .photo-upload-area p {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-bottom: 0;
+        }
+
+        .photo-upload-area .small-text {
+            font-size: 0.75rem;
+            color: #adb5bd;
+        }
+
+        .photo-preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .photo-preview-grid .photo-item {
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            aspect-ratio: 1;
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+        }
+
+        .photo-preview-grid .photo-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .photo-preview-grid .photo-item .photo-remove {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .photo-preview-grid .photo-item .photo-remove:hover {
+            background: #dc3545;
+        }
+
+        .photo-preview-grid .photo-item .photo-order {
+            position: absolute;
+            bottom: 4px;
+            left: 4px;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.65rem;
+        }
+
+        /* ===== NAVIGATION BUTTONS ===== */
+        .form-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .form-nav .btn-prev {
+            padding: 10px 28px;
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            background: white;
+            color: #6c757d;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .form-nav .btn-prev:hover {
+            background: #f8f9fa;
+            border-color: #ced4da;
+        }
+
+        .form-nav .btn-next {
+            padding: 10px 28px;
+            border-radius: 10px;
+            border: none;
+            background: #00695c;
+            color: white;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .form-nav .btn-next:hover {
+            background: #004d40;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,105,92,0.25);
+        }
+
+        .form-nav .btn-submit {
+            padding: 10px 28px;
+            border-radius: 10px;
+            border: none;
+            background: linear-gradient(135deg, #00695c, #00a896);
+            color: white;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .form-nav .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,105,92,0.3);
+        }
+
+        .form-nav .btn-submit:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* ===== LEGAL DOCS ===== */
+        .legal-doc-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .legal-doc-item:hover {
+            border-color: #00695c;
+            background: rgba(0,105,92,0.02);
+        }
+
+        .legal-doc-item .doc-icon {
+            font-size: 1.3rem;
+            color: #00695c;
+        }
+
+        .legal-doc-item .doc-info {
+            flex: 1;
+        }
+
+        .legal-doc-item .doc-info h6 {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #1a2a3a;
+            margin-bottom: 0;
+        }
+
+        .legal-doc-item .doc-info p {
+            font-size: 0.75rem;
+            color: #6c757d;
+            margin-bottom: 0;
+        }
+
+        .legal-doc-item .doc-status {
+            font-size: 0.7rem;
+            padding: 2px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .doc-status.uploaded {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .doc-status.pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .doc-status.missing {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @@media (max-width: 768px) {
+            .stepper-wrapper .step .step-label {
+                font-size: 0.55rem;
+            }
+            .stepper-wrapper .step .step-circle {
+                width: 32px;
+                height: 32px;
+                font-size: 0.7rem;
+            }
+            .stepper-wrapper::before {
+                top: 16px;
+                left: 20px;
+                right: 20px;
+            }
+            .form-container {
+                padding: 20px;
+            }
+            .page-header {
+                padding: 16px 20px;
+            }
+            .photo-preview-grid {
+                grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            }
+        }
+
+        @@media (max-width: 576px) {
+            .form-nav {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .form-nav .btn-prev,
+            .form-nav .btn-next,
+            .form-nav .btn-submit {
+                width: 100%;
+                text-align: center;
+            }
+            .nav-icons .profile-btn span {
+                display: none;
+            }
+            .nav-icons .profile-btn {
+                padding: 4px 6px;
+            }
+        }
+    </style>
+}
+    <!-- ===== PAGE HEADER ===== -->
+    <div class="page-header">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <div>
+                <h4><i class="bi bi-plus-circle" style="color: #00695c;"></i> Add New Listing</h4>
+                <p>Create a new property listing with all the details</p>
+            </div>
+            <a href="/Seller/Dashboard" class="btn btn-outline-secondary rounded-pill px-4" style="border-color: #e9ecef;">
+                <i class="bi bi-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <section style="padding: 30px 20px;">
+        <div class="container">
+
+            <!-- ===== STEPPER ===== -->
+            <div class="stepper-wrapper" id="stepper">
+                <div class="step active" data-step="1">
+                    <div class="step-circle">1</div>
+                    <span class="step-label">Basic Info</span>
+                </div>
+                <div class="step" data-step="2">
+                    <div class="step-circle">2</div>
+                    <span class="step-label">Location</span>
+                </div>
+                <div class="step" data-step="3">
+                    <div class="step-circle">3</div>
+                    <span class="step-label">Details</span>
+                </div>
+                <div class="step" data-step="4">
+                    <div class="step-circle">4</div>
+                    <span class="step-label">Media Upload</span>
+                </div>
+                <div class="step" data-step="5">
+                    <div class="step-circle">5</div>
+                    <span class="step-label">Pricing</span>
+                </div>
+                <div class="step" data-step="6">
+                    <div class="step-circle">6</div>
+                    <span class="step-label">Legal Docs</span>
+                </div>
+                <div class="step" data-step="7">
+                    <div class="step-circle">7</div>
+                    <span class="step-label">Preview</span>
+                </div>
+            </div>
+
+            <div id="submitStatus" class="alert d-none submit-feedback" role="status" aria-live="polite"></div>
+
+            <!-- ===== FORM CONTAINER ===== -->
+            <form class="form-container" asp-controller="Seller" asp-action="CreateListing" method="post" enctype="multipart/form-data" data-upload-url="@Url.Action("UploadListingMedia", "Seller")" data-success-url="@Url.Action("Listings", "Seller", new { portalNav = "seller" })" data-retry-url="@Url.Action("Media", "Seller", new { portalNav = "seller" })">
+                @Html.AntiForgeryToken()
+                @if (!ViewData.ModelState.IsValid) { <div asp-validation-summary="All" class="alert alert-danger rounded-3" role="alert"></div> }
+                @if (Model.ApiUnavailable) { <div class="alert alert-warning"><i class="bi bi-exclamation-triangle me-1"></i>Property lookups are unavailable. Start the RealEstate API and database before creating a listing.</div> }
+
+                <!-- ===== STEP 1: BASIC INFO ===== -->
+                <div class="step-content active" id="step1">
+                    <h5 class="step-title">Basic Information</h5>
+                    <p class="step-subtitle">Tell us about your property</p>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Property Title <span class="text-danger">*</span></label>
+                            <input asp-for="Title" type="text" class="form-control" placeholder="e.g. Luxury Apartment in Bashundhara" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Property Type <span class="text-danger">*</span></label>
+                            <select asp-for="PropertyTypeId" class="form-select" required>
+                                <option value="">Select Type</option>
+                                @foreach (var type in Model.PropertyTypes) { <option value="@type.Id">@type.Name</option> }
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Listing Type <span class="text-danger">*</span></label>
+                            <select asp-for="ListingType" class="form-select" required>
+                                <option value="">Select Listing Type</option>
+                                <option value="ForSale">For Sale</option>
+                                <option value="ForRent">For Rent</option>
+                                <option value="UnderConstruction">Under Construction</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Property Status <span class="text-danger">*</span></label>
+                            <select asp-for="ConditionStatus" class="form-select" required>
+                                <option value="">Select Status</option>
+                                <option value="ReadyToMove">Ready to Move</option>
+                                <option value="UnderConstruction">Under Construction</option>
+                                <option value="OffPlan">Off-Plan</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Description <span class="text-danger">*</span></label>
+                            <textarea asp-for="Description" class="form-control" rows="4" placeholder="Describe your property in detail..." required></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-nav">
+                        <span></span>
+                        <button type="button" class="btn-next" onclick="goToStep(2)">Next Step →</button>
+                    </div>
+                </div>
+
+                <!-- ===== STEP 2: LOCATION ===== -->
+                <div class="step-content" id="step2">
+                    <h5 class="step-title">Location</h5>
+                    <p class="step-subtitle">Where is your property located?</p>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Address <span class="text-danger">*</span></label>
+                            <input asp-for="Address" type="text" class="form-control" placeholder="House #12, Road #5" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Area / Neighborhood <span class="text-danger">*</span></label>
+                            <select asp-for="LocationId" class="form-select" id="LocationId" required>
+                                <option value="">Select Area</option>
+                                @foreach (var location in Model.Locations) { <option value="@location.Id" data-city="@location.City" data-latitude="@location.Latitude" data-longitude="@location.Longitude">@location.AreaName</option> }
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">City <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="cityName" value="" readonly>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Postal Code</label>
+                            <input asp-for="PostalCode" type="text" class="form-control" placeholder="1205">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Pin Location on Map</label>
+                            <input asp-for="Latitude" type="hidden" id="Latitude" />
+                            <input asp-for="Longitude" type="hidden" id="Longitude" />
+                            <div class="map-placeholder"><div id="propertyMap" aria-label="Select the property location on the map"></div><div class="map-unavailable d-none" id="mapUnavailable">The map could not load. Check your connection, then select the area again.</div></div>
+                            <div class="d-flex justify-content-between flex-wrap gap-2 map-caption"><span>Choose an area, then drag the pin to the property's exact location.</span><span id="mapCoordinates" class="map-coordinates">Select an area to place the map pin.</span></div>
+                        </div>
+                    </div>
+
+                    <div class="form-nav">
+                        <button type="button" class="btn-prev" onclick="goToStep(1)">← Previous</button>
+                        <button type="button" class="btn-next" onclick="goToStep(3)">Next Step →</button>
+                    </div>
+                </div>
+
+                <!-- ===== STEP 3: DETAILS ===== -->
+                <div class="step-content" id="step3">
+                    <h5 class="step-title">Property Details</h5>
+                    <p class="step-subtitle">Provide detailed specifications of your property</p>
+
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label">Bedrooms</label>
+                            <select asp-for="Bedrooms" class="form-select">
+                                <option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5+</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Bathrooms</label>
+                            <select asp-for="Bathrooms" class="form-select">
+                                <option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4+</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Parking Spaces</label>
+                            <select asp-for="ParkingSpaces" class="form-select">
+                                <option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4+</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Property Size (sqft)</label>
+                            <input asp-for="SizeSqft" type="number" min="1" class="form-control" placeholder="1500" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Floor Level</label>
+                            <input asp-for="FloorLevel" type="text" class="form-control" placeholder="e.g. 2nd Floor">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Total Floors</label>
+                            <input asp-for="TotalFloors" type="text" class="form-control" placeholder="e.g. 10">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Additional Features</label>
+                            <div class="row">
+                                <div class="col-md-3 col-6">
+                                    <div class="form-check">
+                                        <input asp-for="HasBalcony" class="form-check-input" type="checkbox" id="feature1">
+                                        <label class="form-check-label" for="feature1">Balcony</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <div class="form-check">
+                                        <input asp-for="HasGarden" class="form-check-input" type="checkbox" id="feature2">
+                                        <label class="form-check-label" for="feature2">Garden</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <div class="form-check">
+                                        <input asp-for="HasPool" class="form-check-input" type="checkbox" id="feature3">
+                                        <label class="form-check-label" for="feature3">Pool</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <div class="form-check">
+                                        <input asp-for="HasSecurity" class="form-check-input" type="checkbox" id="feature4">
+                                        <label class="form-check-label" for="feature4">Security</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <div class="form-check">
+                                        <input asp-for="HasElevator" class="form-check-input" type="checkbox" id="feature5">
+                                        <label class="form-check-label" for="feature5">Elevator</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <div class="form-check">
+                                        <input asp-for="IsFurnished" class="form-check-input" type="checkbox" id="feature6">
+                                        <label class="form-check-label" for="feature6">Furnished</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <div class="form-check">
+                                        <input asp-for="HasParking" class="form-check-input" type="checkbox" id="feature7">
+                                        <label class="form-check-label" for="feature7">Parking</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <div class="form-check">
+                                        <input asp-for="HasCctv" class="form-check-input" type="checkbox" id="feature8">
+                                        <label class="form-check-label" for="feature8">CCTV</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-nav">
+                        <button type="button" class="btn-prev" onclick="goToStep(2)">← Previous</button>
+                        <button type="button" class="btn-next" onclick="goToStep(4)">Next Step →</button>
+                    </div>
+                </div>
+
+                <!-- ===== STEP 4: MEDIA UPLOAD ===== -->
+                <div class="step-content" id="step4">
+                    <h5 class="step-title">Media Upload</h5>
+                    <p class="step-subtitle">Upload photos, videos, and brochure for your property</p>
+
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label">Property Photos <span class="text-danger">*</span></label>
+                            <div class="photo-upload-area" id="photoUploadArea" role="button" tabindex="0" aria-controls="Photos">
+                                <i class="bi bi-cloud-upload"></i>
+                                <p>Drag &amp; drop or click to upload photos</p>
+                                <span class="small-text">JPG, PNG, WebP · Up to 20 photos · 10MB each</span>
+                            </div>
+                            <input asp-for="Photos" id="Photos" type="file" accept=".jpg,.jpeg,.png,.webp" multiple hidden />
+                            <span asp-validation-for="Photos" class="text-danger small"></span>
+                            <div class="photo-preview-grid" id="photoPreviewGrid"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Upload Brochure</label>
+                            <label class="photo-upload-area d-block" for="Brochure" style="padding: 20px;">
+                                <i class="bi bi-file-earmark-pdf" style="font-size: 1.8rem;"></i>
+                                <p style="font-size: 0.85rem;">Choose PDF brochure</p>
+                                <span class="small-text" id="BrochureName">PDF only · Max 10MB</span>
+                            </label>
+                            <input asp-for="Brochure" id="Brochure" class="form-control" type="file" accept=".pdf" />
+                            <span asp-validation-for="Brochure" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Upload Video / 3D Tour</label>
+                            <label class="photo-upload-area d-block" for="TourVideo" style="padding: 20px;">
+                                <i class="bi bi-play-circle" style="font-size: 1.8rem;"></i>
+                                <p style="font-size: 0.85rem;">Choose video or 3D tour</p>
+                                <span class="small-text" id="TourVideoName">MP4, WebM, or MOV · Max 50MB</span>
+                            </label>
+                            <input asp-for="TourVideo" id="TourVideo" class="form-control" type="file" accept=".mp4,.webm,.mov" />
+                            <span asp-validation-for="TourVideo" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-nav">
+                        <button type="button" class="btn-prev" onclick="goToStep(3)">← Previous</button>
+                        <button type="button" class="btn-next" onclick="goToStep(5)">Next Step →</button>
+                    </div>
+                </div>
+
+                <!-- ===== STEP 5: PRICING ===== -->
+                <div class="step-content" id="step5">
+                    <h5 class="step-title">Pricing</h5>
+                    <p class="step-subtitle">Set the price and payment details</p>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Price <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text">BDT</span>
+                                <input asp-for="Price" type="number" min="0" step="0.01" class="form-control" placeholder="12000000" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Price Type</label>
+                            <select asp-for="PriceType" class="form-select">
+                                <option value="FixedPrice">Fixed Price</option>
+                                <option value="Negotiable">Negotiable</option>
+                                <option value="PriceOnRequest">Price on Request</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Payment Plan</label>
+                            <select asp-for="PaymentPlan" class="form-select">
+                                <option value="FullPayment">Full Payment</option>
+                                <option value="Installment">Installment</option>
+                                <option value="RentToOwn">Rent to Own</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Down Payment</label>
+                            <div class="input-group">
+                                <span class="input-group-text">BDT</span>
+                                <input asp-for="DownPayment" type="number" min="0" step="0.01" class="form-control" placeholder="1500000">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Monthly Rent (if renting)</label>
+                            <div class="input-group">
+                                <span class="input-group-text">BDT</span>
+                                <input asp-for="MonthlyRent" type="number" min="0" step="0.01" class="form-control" placeholder="35000">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Security Deposit</label>
+                            <div class="input-group">
+                                <span class="input-group-text">BDT</span>
+                                <input asp-for="SecurityDeposit" type="number" min="0" step="0.01" class="form-control" placeholder="50000">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-nav">
+                        <button type="button" class="btn-prev" onclick="goToStep(4)">← Previous</button>
+                        <button type="button" class="btn-next" onclick="goToStep(6)">Next Step →</button>
+                    </div>
+                </div>
+
+                <!-- ===== STEP 6: LEGAL DOCS ===== -->
+                <div class="step-content" id="step6">
+                    <h5 class="step-title">Legal Documents</h5>
+                    <p class="step-subtitle">Legal documents are reviewed after your listing is submitted. You can add them from your listing once document uploads are enabled.</p>
+
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <div class="legal-doc-item">
+                                <div class="doc-icon"><i class="bi bi-file-text"></i></div>
+                                <div class="doc-info">
+                                    <h6>Title Deed</h6>
+                                    <p>Property ownership proof</p>
+                                </div>
+                                <span class="doc-status missing">Not uploaded</span>
+                            </div>
+                            <div class="legal-doc-item">
+                                <div class="doc-icon"><i class="bi bi-file-pdf"></i></div>
+                                <div class="doc-info">
+                                    <h6>Mutation Certificate</h6>
+                                    <p>Land registration document</p>
+                                </div>
+                                <span class="doc-status missing">Not uploaded</span>
+                            </div>
+                            <div class="legal-doc-item">
+                                <div class="doc-icon"><i class="bi bi-file-image"></i></div>
+                                <div class="doc-info">
+                                    <h6>Tax Receipt</h6>
+                                    <p>Latest property tax receipt</p>
+                                </div>
+                                <span class="doc-status missing">Not uploaded</span>
+                            </div>
+                            <div class="legal-doc-item">
+                                <div class="doc-icon"><i class="bi bi-file-earmark"></i></div>
+                                <div class="doc-info">
+                                    <h6>NOC from Authority</h6>
+                                    <p>No Objection Certificate</p>
+                                </div>
+                                <span class="doc-status missing">Not uploaded</span>
+                            </div>
+                            <div class="legal-doc-item">
+                                <div class="doc-icon"><i class="bi bi-file-check"></i></div>
+                                <div class="doc-info">
+                                    <h6>Building Plan Approval</h6>
+                                    <p>Approved building plan</p>
+                                </div>
+                                <span class="doc-status missing">Not uploaded</span>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <span class="text-muted small">Upload your brochure and property media in the previous step. Legal document upload will be available after listing submission.</span>
+                        </div>
+                    </div>
+
+                    <div class="form-nav">
+                        <button type="button" class="btn-prev" onclick="goToStep(5)">← Previous</button>
+                        <button type="button" class="btn-next" onclick="goToStep(7)">Next Step →</button>
+                    </div>
+                </div>
+
+                <!-- ===== STEP 7: PREVIEW ===== -->
+                <div class="step-content" id="step7">
+                    <h5 class="step-title">Preview & Submit</h5>
+                    <p class="step-subtitle">Review all the details before submitting</p>
+
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <div style="background: #f8f9fa; border-radius: 12px; padding: 20px; border: 1px solid #e9ecef;">
+                                <h6 class="fw-bold" id="previewTitle">Your property title</h6>
+                                <p style="color: #6c757d; font-size: 0.9rem;"><span id="previewArea">Area</span>, <span id="previewCity">City</span></p>
+                                <div class="d-flex gap-3 flex-wrap">
+                                    <span><i class="bi bi-tag" style="color: #00695c;"></i> <span id="previewListingType">For Sale</span></span>
+                                    <span><i class="bi bi-door-open" style="color: #00695c;"></i> <span id="previewBedrooms">0</span> Beds</span>
+                                    <span><i class="bi bi-droplet" style="color: #00695c;"></i> <span id="previewBathrooms">0</span> Baths</span>
+                                    <span><i class="bi bi-car-front" style="color: #00695c;"></i> <span id="previewParking">0</span> Parking</span>
+                                    <span><i class="bi bi-arrows-expand" style="color: #00695c;"></i> <span id="previewSize">0</span> sqft</span>
+                                </div>
+                                <div class="mt-3">
+                                    <span class="fw-bold" style="color: #00695c; font-size: 1.3rem;">BDT <span id="previewPrice">0</span></span>
+                                </div>
+                            </div>
+                            <div class="mt-3" style="background: #f8f9fa; border-radius: 12px; padding: 15px; border: 1px solid #e9ecef;">
+                                <h6 class="fw-bold">Legal Documents Status</h6>
+                                <div class="d-flex gap-2 flex-wrap mt-2">
+                                    <span class="badge bg-secondary">Legal documents not uploaded</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div style="background: #f8f9fa; border-radius: 12px; padding: 20px; border: 1px solid #e9ecef;">
+                                <h6 class="fw-bold">Listing Summary</h6>
+                                <hr>
+                                <div class="d-flex justify-content-between"><span style="color: #6c757d;">Status:</span> <span class="fw-bold" id="previewCondition">Ready to Move</span></div>
+                                <div class="d-flex justify-content-between"><span style="color: #6c757d;">Type:</span> <span class="fw-bold" id="previewType">Select type</span></div>
+                                <div class="d-flex justify-content-between"><span style="color: #6c757d;">Photos:</span> <span class="fw-bold" id="previewPhotoCount">0 selected</span></div>
+                                <div class="d-flex justify-content-between"><span style="color: #6c757d;">Brochure:</span> <span class="fw-bold" id="previewBrochure">Not selected</span></div>
+                                <div class="d-flex justify-content-between"><span style="color: #6c757d;">Video:</span> <span class="fw-bold" id="previewVideo">Not selected</span></div>
+                                <hr>
+                                <div class="d-flex justify-content-between"><span style="color: #6c757d;">Total Price:</span> <span class="fw-bold" style="color: #00695c;">BDT <span id="previewPriceSummary">0</span></span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-nav">
+                        <button type="button" class="btn-prev" onclick="goToStep(6)">← Previous</button>
+                        <button class="btn-submit" type="button" onclick="submitListing()">
+                            <i class="bi bi-check-circle"></i> Submit Listing
+                        </button>
+                    </div>
+                </div>
+
+            </form>
+
+        </div>
+    </section>
+@section Scripts {
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(() => {
+    const form = document.querySelector('.form-container');
+    const photoInput = document.getElementById('Photos');
+    const previewGrid = document.getElementById('photoPreviewGrid');
+    const photoArea = document.getElementById('photoUploadArea');
+    let currentStep = 1;
+    let selectedPhotos = [];
+    let isSubmitting = false;
+    let savedPropertyId = null;
+
+    window.goToStep = step => {
+        if (step > currentStep) {
+            const invalid = [...document.querySelectorAll(`#step${currentStep} [required]`)].find(input => !input.checkValidity());
+            if (invalid) { invalid.reportValidity(); return; }
+        }
+        document.querySelectorAll('.step-content').forEach(element => element.classList.toggle('active', element.id === `step${step}`));
+        document.querySelectorAll('.stepper-wrapper .step').forEach((element, index) => {
+            element.classList.toggle('active', index + 1 === step);
+            element.classList.toggle('completed', index + 1 < step);
+        });
+        currentStep = step;
+        window.scrollTo({ top: document.getElementById('stepper').offsetTop - 90, behavior: 'smooth' });
+    };
+
+    function renderPhotos() {
+        previewGrid.replaceChildren();
+        selectedPhotos.forEach((file, index) => {
+            const item = document.createElement('div'); item.className = 'photo-item';
+            const image = document.createElement('img'); image.alt = file.name; image.src = URL.createObjectURL(file);
+            const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'photo-remove'; remove.innerHTML = '<i class="bi bi-x"></i>'; remove.setAttribute('aria-label', 'Remove ' + file.name);
+            remove.addEventListener('click', () => { selectedPhotos.splice(index, 1); syncFiles(); });
+            const order = document.createElement('span'); order.className = 'photo-order'; order.textContent = String(index + 1);
+            item.append(image, remove, order); previewGrid.append(item);
+        });
+        document.getElementById('previewPhotoCount').textContent = selectedPhotos.length + ' selected';
+    }
+    function syncFiles() {
+        const transfer = new DataTransfer(); selectedPhotos.forEach(file => transfer.items.add(file));
+        photoInput.files = transfer.files; renderPhotos();
+    }
+    photoArea.addEventListener('click', () => photoInput.click());
+    photoArea.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); photoInput.click(); } });
+    photoArea.addEventListener('dragover', event => { event.preventDefault(); photoArea.classList.add('border-success'); });
+    photoArea.addEventListener('dragleave', () => photoArea.classList.remove('border-success'));
+    photoArea.addEventListener('drop', event => { event.preventDefault(); photoArea.classList.remove('border-success'); selectedPhotos = [...selectedPhotos, ...[...(event.dataTransfer?.files ?? [])]]; syncFiles(); });
+    photoInput.addEventListener('change', () => { selectedPhotos = [...selectedPhotos, ...photoInput.files]; syncFiles(); });
+
+    const nameLabel = (inputId, outputId, fallback) => {
+        const input = document.getElementById(inputId), output = document.getElementById(outputId);
+        input.addEventListener('change', () => { output.textContent = input.files[0]?.name ?? fallback; });
+    };
+    nameLabel('Brochure', 'BrochureName', 'PDF only · Max 10MB');
+    nameLabel('TourVideo', 'TourVideoName', 'MP4, WebM, or MOV · Max 50MB');
+
+    const location = document.getElementById('LocationId');
+    let propertyMap = null, propertyMarker = null;
+    const latitudeInput = document.getElementById('Latitude'), longitudeInput = document.getElementById('Longitude');
+    const mapCoordinates = document.getElementById('mapCoordinates');
+    function updateCoordinates(latlng) {
+        latitudeInput.value = latlng.lat.toFixed(6); longitudeInput.value = latlng.lng.toFixed(6);
+        mapCoordinates.textContent = `${latitudeInput.value}, ${longitudeInput.value}`;
+    }
+    function initializeMap() {
+        if (propertyMap) return;
+        if (!window.L) {
+            document.getElementById('mapUnavailable').classList.remove('d-none');
+            document.getElementById('propertyMap').classList.add('d-none');
+            return;
+        }
+        propertyMap = L.map('propertyMap').setView([23.8103, 90.4125], 11);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(propertyMap);
+        propertyMarker = L.marker([23.8103, 90.4125], { draggable: true }).addTo(propertyMap);
+        propertyMarker.on('dragend', () => updateCoordinates(propertyMarker.getLatLng()));
+        propertyMap.on('click', event => { propertyMarker.setLatLng(event.latlng); updateCoordinates(event.latlng); });
+        setTimeout(() => propertyMap.invalidateSize(), 150);
+    }
+    const syncLocation = () => {
+        const selected = location.options[location.selectedIndex];
+        document.getElementById('cityName').value = selected?.dataset.city ?? '';
+        document.getElementById('previewArea').textContent = selected?.textContent ?? 'Area';
+        document.getElementById('previewCity').textContent = selected?.dataset.city ?? 'City';
+        if (selected?.dataset.latitude && selected?.dataset.longitude) {
+            initializeMap();
+            if (propertyMap) {
+                const point = [Number(selected.dataset.latitude), Number(selected.dataset.longitude)];
+                propertyMap.setView(point, 15); propertyMarker.setLatLng(point); updateCoordinates({ lat: point[0], lng: point[1] });
+                setTimeout(() => propertyMap.invalidateSize(), 100);
+            }
+        }
+    };
+    location.addEventListener('change', syncLocation);
+    // Render a useful Dhaka map immediately; choosing an area then recenters the pin.
+    initializeMap();
+    syncLocation();
+
+    const bindings = {
+        Title: 'previewTitle', Bedrooms: 'previewBedrooms', Bathrooms: 'previewBathrooms',
+        ParkingSpaces: 'previewParking', SizeSqft: 'previewSize', Price: 'previewPrice'
+    };
+    Object.entries(bindings).forEach(([source, target]) => {
+        const input = document.getElementById(source), output = document.getElementById(target);
+        const update = () => { output.textContent = input.value || (source === 'Title' ? 'Your property title' : '0'); };
+        input.addEventListener('input', update); update();
+    });
+    const type = document.getElementById('PropertyTypeId');
+    const listingType = document.getElementById('ListingType');
+    const condition = document.getElementById('ConditionStatus');
+    type.addEventListener('change', () => document.getElementById('previewType').textContent = type.options[type.selectedIndex]?.textContent ?? 'Select type');
+    listingType.addEventListener('change', () => document.getElementById('previewListingType').textContent = listingType.options[listingType.selectedIndex]?.textContent ?? 'Listing type');
+    condition.addEventListener('change', () => document.getElementById('previewCondition').textContent = condition.options[condition.selectedIndex]?.textContent ?? 'Status');
+    document.getElementById('Price').addEventListener('input', event => document.getElementById('previewPriceSummary').textContent = event.target.value || '0');
+    document.getElementById('Brochure').addEventListener('change', event => document.getElementById('previewBrochure').textContent = event.target.files[0]?.name ?? 'Not selected');
+    document.getElementById('TourVideo').addEventListener('change', event => document.getElementById('previewVideo').textContent = event.target.files[0]?.name ?? 'Not selected');
+
+    const statusBox = document.getElementById('submitStatus');
+    async function readMessage(response) {
+        try { const body = await response.json(); return body.message || body.title || 'The request could not be completed.'; }
+        catch { return `The request failed (${response.status}). Please try again.`; }
+    }
+    form.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (isSubmitting) return;
+        isSubmitting = true;
+        const submitButton = form.querySelector('.btn-submit');
+        let submissionStage = 'saving the listing details';
+        let currentFileName = '';
+        const setStatus = (message, kind = 'info') => {
+            statusBox.className = `alert alert-${kind} submit-feedback`;
+            statusBox.textContent = message;
+            statusBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        };
+        if (selectedPhotos.length > 20) {
+            isSubmitting = false;
+            goToStep(4);
+            alert('Upload up to 20 photos per property.');
+            return;
+        }
+        submitButton.disabled = true;
+        submitButton.innerHTML = '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Saving property…';
+        try {
+            const details = new FormData(form);
+            details.delete('Photos'); details.delete('Brochure'); details.delete('TourVideo');
+            const saveResponse = await fetch(form.action, { method: 'POST', body: details, headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+            if (!saveResponse.ok) throw new Error(await readMessage(saveResponse));
+            const saved = await saveResponse.json();
+            const propertyId = saved.propertyId;
+            savedPropertyId = propertyId;
+            const media = [
+                ...Array.from(photoInput.files || []).map(file => ({ file, type: 'image' })),
+                ...(document.getElementById('Brochure').files[0] ? [{ file: document.getElementById('Brochure').files[0], type: 'brochure' }] : []),
+                ...(document.getElementById('TourVideo').files[0] ? [{ file: document.getElementById('TourVideo').files[0], type: 'video' }] : [])
+            ];
+            for (let index = 0; index < media.length; index++) {
+                const item = media[index];
+                currentFileName = item.file.name;
+                submissionStage = `uploading “${currentFileName}”`;
+                setStatus(`Property saved. Uploading file ${index + 1} of ${media.length}: ${item.file.name}`);
+                submitButton.innerHTML = `<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Uploading ${index + 1}/${media.length}…`;
+                const payload = new FormData();
+                payload.append('file', item.file);
+                payload.append('__RequestVerificationToken', form.querySelector('input[name="__RequestVerificationToken"]').value);
+                const uploadUrl = new URL(form.dataset.uploadUrl, window.location.origin);
+                uploadUrl.searchParams.set('propertyId', propertyId);
+                uploadUrl.searchParams.set('assetType', item.type);
+                const uploadResponse = await fetch(uploadUrl, { method: 'POST', body: payload, headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+                if (!uploadResponse.ok) throw new Error(`${item.file.name}: ${await readMessage(uploadResponse)}`);
+            }
+            setStatus('Property and selected media saved successfully. Opening your listings…', 'success');
+            window.location.assign(form.dataset.successUrl);
+        } catch (error) {
+            const rawMessage = error instanceof Error ? error.message : 'The submission could not be completed.';
+            const networkFailure = error instanceof TypeError && /fetch/i.test(rawMessage);
+            const message = networkFailure
+                ? `The connection was interrupted while ${submissionStage}; the server did not return a response. Check that both the Web site and API are still running, then retry.`
+                : rawMessage;
+            console.error('Listing submission failed', { stage: submissionStage, file: currentFileName || undefined, error });
+            setStatus(savedPropertyId
+                ? 'Your listing is saved, but a file did not finish uploading. Continue from Property Media.'
+                : 'We could not save your listing. Please try again.', 'danger');
+            const details = document.createElement('details');
+            details.className = 'small mt-2';
+            const summary = document.createElement('summary'); summary.textContent = 'Details';
+            const detailText = document.createElement('div'); detailText.className = 'mt-1'; detailText.textContent = message;
+            details.append(summary, detailText); statusBox.append(details);
+            if (savedPropertyId) {
+                const retryLink = document.createElement('a');
+                retryLink.href = `${form.dataset.retryUrl}${form.dataset.retryUrl.includes('?') ? '&' : '?'}propertyId=${encodeURIComponent(savedPropertyId)}`;
+                retryLink.className = 'alert-link d-block mt-2';
+                retryLink.textContent = 'Open Property Media';
+                statusBox.append(retryLink);
+                submitButton.innerHTML = '<i class="bi bi-check-circle"></i> Property saved';
+            } else {
+                isSubmitting = false;
+                submitButton.disabled = false;
+                submitButton.innerHTML = '<i class="bi bi-arrow-clockwise"></i> Retry submission';
+            }
+        }
+    });
+
+    window.submitListing = () => {
+        for (let step = 1; step <= 7; step++) {
+            const invalid = [...document.querySelectorAll(`#step${step} [required]`)].find(input => !input.checkValidity());
+            if (invalid) { goToStep(step); invalid.reportValidity(); return; }
+        }
+        if (selectedPhotos.length < 1) { goToStep(4); alert('Add at least one property photo before submitting.'); photoInput.focus(); return; }
+        form.requestSubmit();
+    };
+})();
+</script>
+}
+

@@ -1,0 +1,178 @@
+@model RealEstate.Web.ViewModels.LoginViewModel
+@{ ViewData["Title"] = "Login"; }
+
+@section Styles {<style>
+        .auth-page {
+            min-height: calc(100vh - 70px);
+            background: #f0f2f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .auth-card {
+            max-width: 1000px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+            overflow: hidden;
+            display: flex;
+            flex-wrap: wrap;
+        }
+        .auth-left {
+            flex: 1;
+            min-width: 300px;
+            padding: 40px;
+            background: linear-gradient(135deg, #006169, #008080);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+        }
+        .auth-left .icon {
+            font-size: 6rem;
+            margin-bottom: 20px;
+        }
+        .auth-left h2 {
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        .auth-left p {
+            opacity: 0.8;
+            font-size: 0.95rem;
+        }
+        .auth-left .feature-list {
+            list-style: none;
+            padding: 0;
+            margin-top: 20px;
+            text-align: left;
+            width: 100%;
+            max-width: 280px;
+        }
+        .auth-left .feature-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .auth-left .feature-list li i {
+            margin-right: 10px;
+        }
+        .auth-right {
+            flex: 1;
+            min-width: 300px;
+            padding: 50px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .auth-right .sub-text {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-bottom: 25px;
+        }
+        .auth-right .form-control {
+            padding: 12px 16px;
+            border-radius: 10px;
+            border-color: #e0e0e0;
+        }
+        .auth-right .form-control:focus {
+            border-color: #006169;
+            box-shadow: 0 0 0 0.2rem rgba(0, 97, 105, 0.1);
+        }
+        .auth-right .btn-primary {
+            background: #006169;
+            border: none;
+            border-radius: 10px;
+            padding: 12px;
+            font-weight: 600;
+        }
+        .auth-right .btn-primary:hover {
+            background: #004d52;
+        }
+        .auth-right .btn-outline-secondary {
+            border-radius: 10px;
+            padding: 10px;
+            border-color: #ddd;
+            font-weight: 500;
+        }
+        .auth-right .btn-outline-secondary:hover {
+            background: #f5f5f5;
+        }
+        .auth-right .divider {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 20px 0;
+            color: #adb5bd;
+            font-size: 0.85rem;
+        }
+        .auth-right .divider::before,
+        .auth-right .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #e0e0e0;
+        }
+        @@media (max-width: 768px) {
+            .auth-left {
+                padding: 30px 20px;
+            }
+            .auth-left .icon {
+                font-size: 4rem;
+            }
+            .auth-right {
+                padding: 30px 20px;
+            }
+        }
+    </style>}
+
+<div class="auth-page">
+    <div class="auth-card">
+        <div class="auth-left">
+            <div class="icon"><i class="bi bi-building"></i></div>
+            <h2>Welcome Back</h2>
+            <p>Sign in to South Window to manage your properties, favorites, and bookings.</p>
+            <ul class="feature-list">
+                <li><i class="bi bi-check-circle-fill"></i> Verified Property Listings</li>
+                <li><i class="bi bi-check-circle-fill"></i> Direct Owner &amp; Developer Access</li>
+                <li><i class="bi bi-check-circle-fill"></i> Instant Area Price Alerts</li>
+            </ul>
+        </div>
+        <div class="auth-right">
+            <h4 class="fw-bold mb-1">Sign In</h4>
+            <p class="text-muted small mb-4">Enter your email and password to continue</p>
+            <form asp-action="Login" method="post">
+                <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+                }
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label fw-semibold small">Email Address</label>
+                    <input asp-for="Email" type="email" class="form-control" placeholder="you@example.com" autocomplete="username" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label fw-semibold small"></label>
+                    <input asp-for="Password" type="password" class="form-control" placeholder="Enter your password" autocomplete="current-password" />
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div class="form-check">
+                        <input asp-for="RememberMe" class="form-check-input" />
+                        <label asp-for="RememberMe" class="form-check-label small">Remember me</label>
+                    </div>
+                    <a asp-action="ForgotPassword" class="small text-decoration-none" style="color: #006169;">Forgot Password?</a>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Login</button>
+            </form>
+            <p class="text-center small text-muted mt-4 mb-0">
+                Don&apos;t have an account? <a asp-action="Register" style="color: #006169; font-weight: 600; text-decoration: none;">Create Account</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

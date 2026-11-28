@@ -1,0 +1,602 @@
+@model RealEstate.Web.ViewModels.EventPageViewModel
+@{ ViewData["Title"] = "Property Expo"; var featuredEvent = Model.Events.OrderBy(e => e.EventDate).FirstOrDefault(); }
+@section Styles {
+    <style>
+* {
+            font-family: 'Inter', sans-serif;
+        }
+        body {
+            background: #f8f9fa;
+        }
+
+        /* Navbar */
+        .navbar-custom {
+            background: #ffffff !important;
+            padding: 0 !important;
+            min-height: 50px;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08) !important;
+            border-radius: 0 !important;
+        }
+        .navbar-custom .navbar-brand {
+            color: #004d40 !important;
+            font-size: 1.3rem !important;
+        }
+        .navbar-custom .navbar-brand img {
+            height: 34px !important;
+            width: auto !important;
+        }
+        .navbar-custom .navbar-nav .nav-link {
+            padding: 8px 22px !important;
+            font-size: 15px !important;
+            color: #004d40 !important;
+            border-radius: 30px !important;
+            transition: all 0.3s ease !important;
+            font-weight: 500 !important;
+        }
+        .navbar-custom .navbar-nav .nav-link:hover {
+            background: rgba(0, 105, 92, 0.08) !important;
+            color: #004d40 !important;
+        }
+        .navbar-custom .navbar-nav .nav-link.active {
+            color: #00695c !important;
+            background: rgba(0, 105, 92, 0.08) !important;
+            font-weight: 600 !important;
+        }
+
+        .top-gradient {
+            background: linear-gradient(90deg, #ffffff 0%, #ffffff 20%, #00695c 45%, #00695c 55%, #ffffff 80%, #ffffff 100%);
+            padding: 8px 0;
+        }
+        .top-gradient .date-text {
+            color: #ffffff;
+            font-weight: 500;
+            font-size: 15px;
+            text-shadow: 0 1px 4px rgba(0,0,0,0.3);
+        }
+
+        /* Hero Section */
+        .hero-section {
+            background: linear-gradient(135deg, #004d40 0%, #00695c 50%, #00897b 100%);
+            padding: 60px 0 80px;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.05);
+        }
+        .hero-section::after {
+            content: '';
+            position: absolute;
+            bottom: -30%;
+            left: -10%;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.03);
+        }
+        .hero-section .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+        .hero-section .event-badge {
+            display: inline-block;
+            background: rgba(255,215,0,0.2);
+            color: #ffd700;
+            padding: 6px 20px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            border: 1px solid rgba(255,215,0,0.3);
+        }
+        .hero-section h1 {
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: white;
+            margin-top: 16px;
+        }
+        .hero-section h1 span {
+            color: #ffd700;
+        }
+        .hero-section .subtitle {
+            color: rgba(255,255,255,0.85);
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin-top: 12px;
+        }
+        .hero-section .event-meta {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin-top: 24px;
+        }
+        .hero-section .event-meta .meta-item {
+            color: rgba(255,255,255,0.9);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+        }
+        .hero-section .event-meta .meta-item i {
+            color: #ffd700;
+            font-size: 1.2rem;
+        }
+        .hero-section .flags {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin-top: 16px;
+        }
+        .hero-section .flags .flag {
+            font-size: 2.5rem;
+        }
+        .hero-section .flags .flag-text {
+            color: rgba(255,255,255,0.7);
+            font-weight: 500;
+            font-size: 0.85rem;
+        }
+
+        /* Countdown Timer */
+        .countdown-wrapper {
+            margin-top: -40px;
+            position: relative;
+            z-index: 10;
+        }
+        .countdown-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+        }
+        .countdown-card .countdown-title {
+            font-weight: 700;
+            color: #1a2a3a;
+            font-size: 1.1rem;
+        }
+        .countdown-card .countdown-title i {
+            color: #00695c;
+        }
+        .countdown-timer {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .countdown-timer .time-block {
+            text-align: center;
+        }
+        .countdown-timer .time-block .number {
+            font-size: 3rem;
+            font-weight: 900;
+            color: #00695c;
+            background: #f0f7f6;
+            padding: 8px 20px;
+            border-radius: 12px;
+            min-width: 70px;
+            display: inline-block;
+        }
+        .countdown-timer .time-block .label {
+            font-size: 0.7rem;
+            color: #6c757d;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 4px;
+            display: block;
+        }
+        .countdown-timer .time-separator {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #00695c;
+            padding-top: 4px;
+        }
+
+        /* Section Cards */
+        .section-card {
+            background: white;
+            border-radius: 20px;
+            border: 1px solid #e9ecef;
+            padding: 30px;
+            box-shadow: 0 4px 25px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+        .section-card:hover {
+            box-shadow: 0 8px 40px rgba(0,0,0,0.08);
+        }
+        .section-card .section-title {
+            font-weight: 800;
+            color: #1a2a3a;
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+        }
+        .section-card .section-title i {
+            color: #00695c;
+        }
+
+        /* Registration Form */
+        .registration-form .form-control {
+            border-radius: 12px;
+            border: 2px solid #e9ecef;
+            padding: 12px 16px;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+        .registration-form .form-control:focus {
+            border-color: #00695c;
+            box-shadow: 0 0 0 0.2rem rgba(0,105,92,0.1);
+        }
+        .registration-form .form-label {
+            font-weight: 600;
+            color: #1a2a3a;
+            font-size: 0.85rem;
+        }
+        .registration-form .btn-register {
+            background: #00695c;
+            border: none;
+            border-radius: 12px;
+            padding: 14px;
+            font-weight: 700;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        .registration-form .btn-register:hover {
+            background: #004d40;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,105,92,0.3);
+        }
+        .registration-form .interest-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            border: 2px solid #e9ecef;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #6c757d;
+            margin: 3px;
+        }
+        .registration-form .interest-badge:hover {
+            border-color: #00695c;
+            color: #00695c;
+        }
+        .registration-form .interest-badge.selected {
+            background: #00695c;
+            color: white;
+            border-color: #00695c;
+        }
+
+        /* Schedule */
+        .schedule-item {
+            display: flex;
+            gap: 16px;
+            padding: 16px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .schedule-item:last-child {
+            border-bottom: none;
+        }
+        .schedule-item .time {
+            font-weight: 700;
+            color: #00695c;
+            min-width: 90px;
+            font-size: 0.9rem;
+        }
+        .schedule-item .content {
+            flex: 1;
+        }
+        .schedule-item .content .title {
+            font-weight: 700;
+            color: #1a2a3a;
+            font-size: 0.95rem;
+        }
+        .schedule-item .content .speaker {
+            font-size: 0.8rem;
+            color: #6c757d;
+        }
+        .schedule-item .content .speaker i {
+            color: #00695c;
+        }
+        .schedule-item .status-badge {
+            font-size: 0.6rem;
+            padding: 2px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .schedule-item .status-badge.live {
+            background: #dc3545;
+            color: white;
+            animation: pulse 1.5s infinite;
+        }
+        .schedule-item .status-badge.upcoming {
+            background: #ffc107;
+            color: #1a2a3a;
+        }
+        .schedule-item .status-badge.past {
+            background: #e9ecef;
+            color: #6c757d;
+        }
+
+        @@keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Speaker Cards */
+        .speaker-card {
+            background: white;
+            border-radius: 16px;
+            border: 1px solid #e9ecef;
+            padding: 24px;
+            text-align: center;
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+        .speaker-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.08);
+        }
+        .speaker-card .speaker-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            margin: 0 auto 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 700;
+            color: white;
+            background: linear-gradient(135deg, #00695c, #00a896);
+        }
+        .speaker-card .speaker-name {
+            font-weight: 700;
+            color: #1a2a3a;
+            font-size: 1rem;
+        }
+        .speaker-card .speaker-title {
+            font-size: 0.8rem;
+            color: #6c757d;
+        }
+        .speaker-card .speaker-company {
+            font-size: 0.75rem;
+            color: #00695c;
+            font-weight: 600;
+        }
+        .speaker-card .speaker-social {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 10px;
+        }
+        .speaker-card .speaker-social a {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f8f9fa;
+            color: #6c757d;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+        .speaker-card .speaker-social a:hover {
+            background: #00695c;
+            color: white;
+        }
+
+        /* Video Gallery */
+        .video-card {
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid #e9ecef;
+            transition: all 0.3s ease;
+            background: white;
+        }
+        .video-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.08);
+        }
+        .video-card .video-thumb {
+            position: relative;
+            height: 180px;
+            background: #1a2a3a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .video-card .video-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.7;
+        }
+        .video-card .video-thumb .play-btn {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            color: #00695c;
+            transition: all 0.3s ease;
+        }
+        .video-card .video-thumb:hover .play-btn {
+            transform: scale(1.1);
+            background: white;
+        }
+        .video-card .video-info {
+            padding: 16px;
+        }
+        .video-card .video-info .video-title {
+            font-weight: 700;
+            color: #1a2a3a;
+            font-size: 0.9rem;
+        }
+        .video-card .video-info .video-date {
+            font-size: 0.75rem;
+            color: #6c757d;
+        }
+
+        /* Social Share */
+        .social-share {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .social-share .share-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 20px;
+            border-radius: 30px;
+            border: none;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: white;
+        }
+        .social-share .share-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            color: white;
+        }
+        .social-share .share-btn.facebook { background: #1877f2; }
+        .social-share .share-btn.twitter { background: #000000; }
+        .social-share .share-btn.linkedin { background: #0a66c2; }
+        .social-share .share-btn.whatsapp { background: #25d366; }
+        .social-share .share-btn.copy { background: #6c757d; }
+
+        /* Footer */
+        .footer-custom {
+            background: #00695c;
+            padding: 20px 0;
+            border-top: 2px solid #004d40;
+        }
+
+        @@media (max-width: 768px) {
+            .hero-section h1 {
+                font-size: 2.2rem;
+            }
+            .countdown-timer .time-block .number {
+                font-size: 2rem;
+                min-width: 50px;
+                padding: 4px 12px;
+            }
+            .countdown-timer .time-separator {
+                font-size: 1.5rem;
+            }
+            .hero-section .event-meta {
+                gap: 16px;
+            }
+            .section-card {
+                padding: 20px;
+            }
+        }
+        @@media (max-width: 576px) {
+            .countdown-card {
+                padding: 20px;
+            }
+            .countdown-timer {
+                gap: 8px;
+            }
+            .countdown-timer .time-block .number {
+                font-size: 1.5rem;
+                min-width: 40px;
+                padding: 2px 8px;
+            }
+        }
+    </style>
+}
+@if (TempData["EventRegistrationError"] is string registrationError)
+{
+    <div class="container mt-3"><div class="alert alert-danger">@registrationError</div></div>
+}
+@if (Model.ApiUnavailable)
+{
+    <div class="container py-5"><div class="alert alert-warning">Event information is temporarily unavailable. Please try again shortly.</div></div>
+}
+else if (featuredEvent is null)
+{
+    <div class="container py-5 text-center"><div class="section-card"><i class="bi bi-calendar-x display-4 text-success"></i><h1 class="h3 mt-3">No upcoming events</h1><p class="text-muted mb-0">Please check back soon for new South Window events.</p></div></div>
+}
+else
+{
+    <section class="hero-section" style="@(string.IsNullOrWhiteSpace(featuredEvent.BannerImageUrl) ? "" : $"background-image:linear-gradient(135deg,rgba(0,77,64,.91),rgba(0,105,92,.82)),url('{featuredEvent.BannerImageUrl}');background-position:center;background-size:cover")">
+        <div class="container px-4 px-lg-5 hero-content"><div class="row align-items-center"><div class="col-lg-9">
+            <span class="event-badge"><i class="bi bi-star-fill"></i> South Window Event</span>
+            <h1>@featuredEvent.Title</h1><p class="subtitle">@featuredEvent.Description</p>
+            <div class="event-meta"><span class="meta-item"><i class="bi bi-calendar-event"></i> @featuredEvent.EventDate.ToLocalTime().ToString("dddd, dd MMMM yyyy")</span><span class="meta-item"><i class="bi bi-geo-alt"></i> @featuredEvent.Location</span><span class="meta-item"><i class="bi bi-people"></i> @featuredEvent.RegistrationCount registered</span></div>
+        </div></div></div>
+    </section>
+    <div class="countdown-wrapper"><div class="container px-4 px-lg-5"><div class="countdown-card"><div class="row align-items-center"><div class="col-md-3"><div class="countdown-title"><i class="bi bi-hourglass-split"></i> Event starts in</div></div><div class="col-md-9"><div class="countdown-timer" id="countdownTimer" data-event-date="@featuredEvent.EventDate.ToUniversalTime().ToString("O")"><div class="time-block"><span class="number" id="days">00</span><span class="label">Days</span></div><span class="time-separator">:</span><div class="time-block"><span class="number" id="hours">00</span><span class="label">Hours</span></div><span class="time-separator">:</span><div class="time-block"><span class="number" id="minutes">00</span><span class="label">Minutes</span></div><span class="time-separator">:</span><div class="time-block"><span class="number" id="seconds">00</span><span class="label">Seconds</span></div></div></div></div></div></div></div>
+    <section style="padding:50px 0"><div class="container px-4 px-lg-5"><div class="row g-4">
+        <div class="col-lg-8">
+            <div class="section-card mb-4"><h2 class="section-title"><i class="bi bi-info-circle"></i> About this event</h2><p class="mb-3">@featuredEvent.Description</p><div class="schedule-item"><div class="time"><i class="bi bi-calendar3"></i></div><div class="content"><div class="title">@featuredEvent.EventDate.ToLocalTime().ToString("dddd, dd MMMM yyyy")</div><div class="speaker">Date and time details are provided by the event organizer.</div></div></div><div class="schedule-item"><div class="time"><i class="bi bi-geo-alt"></i></div><div class="content"><div class="title">Venue</div><div class="speaker">@featuredEvent.Location</div></div></div></div>
+            @if (Model.Events.Count > 1)
+            {
+                <div class="section-card"><h2 class="section-title"><i class="bi bi-calendar-event"></i> Other upcoming events</h2><div class="row g-3">
+                    @foreach (var item in Model.Events.Where(e => e.Id != featuredEvent.Id))
+                    { <div class="col-md-6"><article class="speaker-card text-start"><h3 class="speaker-name">@item.Title</h3><p class="speaker-title mb-2"><i class="bi bi-calendar3"></i> @item.EventDate.ToLocalTime().ToString("dd MMM yyyy")</p><p class="mb-0 text-muted"><i class="bi bi-geo-alt"></i> @item.Location</p></article></div> }
+                </div></div>
+            }
+            else
+            {
+                <div class="section-card"><h2 class="section-title"><i class="bi bi-clock-history"></i> Event schedule</h2><p class="text-muted mb-0">Detailed sessions and speaker information will be announced by the organizer.</p></div>
+            }
+        </div>
+        <aside class="col-lg-4">
+            <div class="section-card mb-4"><h2 class="section-title"><i class="bi bi-person-plus"></i> Register Now</h2><p class="text-muted">Register to reserve your place.</p>
+                <form asp-controller="Events" asp-action="Register" asp-route-id="@featuredEvent.Id" method="post" class="registration-form" id="registrationForm">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    <div class="mb-3"><label class="form-label" for="fullName">Full Name</label><input class="form-control" id="fullName" name="FullName" autocomplete="name" placeholder="Enter your full name" required maxlength="150" /></div>
+                    <div class="mb-3"><label class="form-label" for="email">Email Address</label><input class="form-control" id="email" name="Email" type="email" autocomplete="email" placeholder="Enter your email" required /></div>
+                    <div class="mb-3"><label class="form-label" for="phone">Phone Number</label><input class="form-control" id="phone" name="Phone" type="tel" autocomplete="tel" placeholder="Enter your phone number" required /></div>
+                    <div class="mb-3"><label class="form-label">Areas of Interest</label><div><button type="button" class="interest-badge" data-interest="Residential">Residential</button><button type="button" class="interest-badge" data-interest="Commercial">Commercial</button><button type="button" class="interest-badge" data-interest="Land">Land</button><button type="button" class="interest-badge" data-interest="Investment">Investment</button><button type="button" class="interest-badge" data-interest="Rental">Rental</button></div><input type="hidden" name="AreasOfInterest" id="areasOfInterest" /></div>
+                    <button class="btn btn-register text-white w-100" type="submit"><i class="bi bi-ticket-perforated"></i> Register for Event</button>
+                </form>
+            </div>
+            <div class="section-card mb-4"><h2 class="section-title"><i class="bi bi-share"></i> Share This Event</h2><p class="text-muted">Invite your friends and colleagues.</p><div class="social-share"><a class="share-btn facebook" href="https://www.facebook.com/sharer/sharer.php?u=@Uri.EscapeDataString(Context.Request.Scheme + "://" + Context.Request.Host + Context.Request.Path)" target="_blank" rel="noopener"><i class="bi bi-facebook"></i> Share</a><a class="share-btn whatsapp" href="https://api.whatsapp.com/send?text=@Uri.EscapeDataString(featuredEvent.Title + " " + Context.Request.Scheme + "://" + Context.Request.Host + Context.Request.Path)" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> Share</a><button class="share-btn copy" type="button" id="copyEventLink"><i class="bi bi-link-45deg"></i> Copy Link</button></div></div>
+            <div class="section-card"><h2 class="section-title"><i class="bi bi-info-circle"></i> Event Information</h2><div class="py-2 border-bottom"><strong><i class="bi bi-geo-alt text-success"></i> Venue</strong><div class="text-muted">@featuredEvent.Location</div></div><div class="py-2 border-bottom"><strong><i class="bi bi-calendar3 text-success"></i> Date</strong><div class="text-muted">@featuredEvent.EventDate.ToLocalTime().ToString("dd MMMM yyyy")</div></div><div class="pt-2"><strong><i class="bi bi-ticket text-success"></i> Registration</strong><div class="text-success">Free registration</div></div></div>
+        </aside>
+    </div></div></section>
+}
+@section Scripts {
+    <script>
+    (() => {
+        const timer = document.getElementById('countdownTimer');
+        if (timer) {
+            const target = new Date(timer.dataset.eventDate).getTime();
+            const tick = () => {
+                const remaining = target - Date.now();
+                if (remaining <= 0) { timer.innerHTML = '<div class="text-success fw-bold">Event has started</div>'; return; }
+                document.getElementById('days').textContent = String(Math.floor(remaining / 86400000)).padStart(2,'0');
+                document.getElementById('hours').textContent = String(Math.floor(remaining % 86400000 / 3600000)).padStart(2,'0');
+                document.getElementById('minutes').textContent = String(Math.floor(remaining % 3600000 / 60000)).padStart(2,'0');
+                document.getElementById('seconds').textContent = String(Math.floor(remaining % 60000 / 1000)).padStart(2,'0');
+            };
+            tick(); setInterval(tick,1000);
+        }
+        document.querySelectorAll('[data-interest]').forEach(button => button.addEventListener('click', () => {
+            button.classList.toggle('selected');
+            document.getElementById('areasOfInterest').value = [...document.querySelectorAll('[data-interest].selected')].map(x => x.dataset.interest).join(', ');
+        }));
+        document.getElementById('copyEventLink')?.addEventListener('click', async () => { try { await navigator.clipboard.writeText(location.href); } catch { prompt('Copy event link', location.href); } });
+    })();
+    </script>
+}

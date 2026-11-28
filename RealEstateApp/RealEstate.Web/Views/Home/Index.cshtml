@@ -1,0 +1,1339 @@
+@model RealEstate.Web.ViewModels.HomePageViewModel
+@{ ViewData["Title"] = "Property Portal"; }
+@section Styles {
+<style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: #ffffff;
+        }
+
+        /* ===== NAVBAR ===== */
+        .navbar-custom {
+            background: #ffffff !important;
+            padding: 0 !important;
+            min-height: 50px;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08) !important;
+            border-radius: 0 !important;
+            position: relative;
+            z-index: 1050 !important;
+            overflow: visible !important;
+        }
+
+        .navbar-custom .navbar-brand {
+            color: #004d40 !important;
+            font-size: 1.3rem !important;
+        }
+
+        .navbar-custom .navbar-brand img {
+            height: 34px !important;
+            width: auto !important;
+        }
+
+        .navbar-custom .navbar-nav .nav-link {
+            padding: 8px 22px !important;
+            font-size: 15px !important;
+            color: #004d40 !important;
+            border-radius: 30px !important;
+            transition: all 0.3s ease !important;
+            font-weight: 500 !important;
+            background: transparent !important;
+        }
+
+        .navbar-custom .navbar-nav .nav-link:hover {
+            background: rgba(0, 105, 92, 0.08) !important;
+            color: #004d40 !important;
+        }
+
+        .navbar-custom .navbar-nav .nav-link.active {
+            color: #00695c !important;
+            background: rgba(0, 105, 92, 0.08) !important;
+            font-weight: 600 !important;
+            box-shadow: none !important;
+        }
+
+        .top-gradient {
+            background: linear-gradient(90deg, #ffffff 0%, #ffffff 20%, #00695c 45%, #00695c 55%, #ffffff 80%, #ffffff 100%);
+            padding: 8px 0;
+        }
+
+        .top-gradient .date-text {
+            color: #ffffff;
+            font-weight: 500;
+            font-size: 15px;
+            text-shadow: 0 1px 4px rgba(0,0,0,0.3);
+        }
+
+        .nav-icons {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+            overflow: visible !important;
+        }
+
+        .nav-icons .notification-btn {
+            position: relative;
+            width: 38px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #1a2a3a;
+            font-size: 1.1rem;
+        }
+
+        .nav-icons .notification-btn:hover {
+            background: #e9ecef;
+        }
+
+        .nav-icons .notification-btn .badge-dot {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 8px;
+            height: 8px;
+            background: #dc3545;
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+
+        .nav-icons .profile-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 4px 12px 4px 4px;
+            border-radius: 30px;
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: #1a2a3a;
+        }
+
+        .nav-icons .profile-btn:hover {
+            background: #e9ecef;
+        }
+
+        .nav-icons .profile-btn .avatar-sm {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #00695c;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.75rem;
+        }
+
+        .nav-icons .profile-btn span {
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .profile-dropdown-menu {
+            position: absolute !important;
+            top: calc(100% + 8px) !important;
+            right: 0 !important;
+            left: auto !important;
+            background: white !important;
+            border-radius: 16px !important;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15) !important;
+            border: 1px solid #e9ecef !important;
+            min-width: 240px !important;
+            padding: 8px 0 !important;
+            display: none !important;
+            z-index: 9999 !important;
+        }
+
+        .profile-dropdown-menu.show {
+            display: block !important;
+        }
+
+        .profile-dropdown-menu .dropdown-header {
+            padding: 12px 20px 16px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .profile-dropdown-menu .dropdown-header .user-name {
+            font-weight: 700;
+            color: #1a2a3a;
+            font-size: 0.95rem;
+        }
+
+        .profile-dropdown-menu .dropdown-header .user-email {
+            color: #6c757d;
+            font-size: 0.8rem;
+        }
+
+        .profile-dropdown-menu .dropdown-header .user-role {
+            font-size: 0.7rem;
+            color: #00695c;
+            font-weight: 600;
+        }
+
+        .profile-dropdown-menu .dropdown-item {
+            padding: 10px 20px;
+            color: #6c757d;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .profile-dropdown-menu .dropdown-item:hover {
+            background: rgba(0,105,92,0.06);
+            color: #00695c;
+        }
+
+        .profile-dropdown-menu .dropdown-item i {
+            font-size: 1rem;
+            width: 20px;
+        }
+
+        .profile-dropdown-menu .dropdown-divider {
+            height: 1px;
+            background: #e9ecef;
+            margin: 6px 0;
+        }
+
+        .profile-dropdown-menu .dropdown-item.danger {
+            color: #dc3545;
+        }
+
+        .profile-dropdown-menu .dropdown-item.danger:hover {
+            background: #fce4ec;
+            color: #c62828;
+        }
+
+        /* ===== HERO BANNER ===== */
+        .hero-banner {
+            background-image: url('../assets/myhome.jpeg');
+            background-size: cover;
+            background-position: center;
+            min-height: 650px;
+            position: relative;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+
+        .hero-banner::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .hero-banner > div {
+            position: relative;
+            z-index: 1;
+        }
+
+        .home-search-panel {
+            width: min(100%, 1000px);
+            margin: 16px auto 0;
+            padding: 14px;
+            border: 1px solid rgba(255,255,255,.82);
+            border-radius: 18px;
+            background: linear-gradient(145deg, rgba(250,252,251,.98), rgba(239,246,243,.97));
+            box-shadow: 0 16px 38px rgba(4,30,33,.2), inset 0 1px 0 rgba(255,255,255,.9);
+            backdrop-filter: blur(14px);
+        }
+        .home-search-panel .form-control,
+        .home-search-panel .form-select,
+        .home-search-panel .search-mode-link {
+            min-height: 44px;
+            border: 1px solid #d9e5e1;
+            border-radius: 11px;
+            background-color: #fff;
+            color: #243d3a;
+            box-shadow: 0 2px 5px rgba(15,61,52,.025);
+        }
+        .home-search-panel .form-control:focus,
+        .home-search-panel .form-select:focus {
+            border-color: #49a899;
+            box-shadow: 0 0 0 3px rgba(0,121,107,.12);
+        }
+        .home-search-panel .form-control::placeholder { color: #7d8c88; }
+        .home-search-panel .search-mode-link { display:inline-flex; align-items:center; padding:0 15px; color:#47645e; font-size:.9rem; font-weight:700; text-decoration:none; white-space:nowrap; }
+        .home-search-panel .search-mode-link:hover { border-color:#a9cec3; background:#f4faf7; color:#00695c; }
+        .home-search-panel .search-submit { min-width:112px; min-height:44px; padding:0 20px; border:1px solid #00796b; border-radius:11px; background:linear-gradient(135deg,#078675,#00695c); color:#fff; font-weight:750; box-shadow:0 6px 13px rgba(0,105,92,.16); }
+        .home-search-panel .search-submit:hover { border-color:#00564c; background:#005f54; color:#fff; }
+        .home-search-panel .search-filters { padding-top:2px; align-items:center; }
+        .home-search-panel .search-filters { display:grid !important; grid-template-columns:1.3fr 1fr 1fr .82fr .82fr; width:100%; }
+        .home-search-panel .search-filter-type { width:100%; }
+        .home-search-panel .search-filter-beds,
+        .home-search-panel .search-filter-baths,
+        .home-search-panel .home-price-filter { width:100%; min-width:0; }
+        .home-search-empty-state { display:none; margin:10px 2px 0; color:#a3443c; font-size:.8rem; font-weight:600; }
+        .home-search-empty-state.is-visible { display:block; }
+        .home-search-fields { gap:8px !important; margin-bottom:8px !important; }
+        .home-search-panel .search-filters { gap:8px !important; }
+
+        /* ===== FEATURE CARDS ===== */
+        .feature-card {
+            transition: all 0.4s ease;
+            cursor: pointer;
+            overflow: hidden;
+            position: relative;
+            min-height: 180px !important;
+            border-radius: 16px !important;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border: none !important;
+            background: #2c3e50 !important;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 15px 40px rgba(0, 97, 105, 0.2) !important;
+        }
+
+        .feature-card .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 8px;
+            transition: all 0.4s ease;
+            z-index: 2;
+            position: relative;
+        }
+
+        .feature-card:hover .feature-icon {
+            transform: scale(1.15);
+        }
+
+        .feature-card .card-bg-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-size: cover;
+            background-position: center;
+            opacity: 0.4;
+            transition: all 0.5s ease;
+        }
+
+        .feature-card:hover .card-bg-image {
+            opacity: 0.7;
+            transform: scale(1.05);
+        }
+
+        .feature-card .card-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+
+        .feature-card .card-content h6 {
+            color: white !important;
+        }
+
+        .feature-card .card-content p {
+            color: rgba(255,255,255,0.8) !important;
+        }
+
+        .feature-card-1 {
+            background: #2c3e50 !important;
+        }
+        .feature-card-2 {
+            background: #2c3e50 !important;
+        }
+        .feature-card-3 {
+            background: #2c3e50 !important;
+        }
+        .feature-card-4 {
+            background: #2c3e50 !important;
+        }
+        .feature-card-5 {
+            background: #2c3e50 !important;
+        }
+        .feature-card-6 {
+            background: #2c3e50 !important;
+        }
+
+        /* ===== AREA CARDS ===== */
+        .area-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 1px solid #e9ecef !important;
+            min-height: 160px !important;
+            border-radius: 16px !important;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: white !important;
+        }
+
+        .area-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 30px rgba(0, 97, 105, 0.12) !important;
+            border-color: #006169 !important;
+        }
+
+        .area-card.active {
+            border: 2px solid #006169 !important;
+            background: rgba(0, 97, 105, 0.04) !important;
+        }
+
+        /* ===== PROPERTY CARDS ===== */
+        .property-card {
+            transition: all 0.4s ease;
+            overflow: hidden;
+            border-radius: 16px !important;
+            border: 1px solid #e9ecef !important;
+            background: white !important;
+            position: relative;
+        }
+
+        .property-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1) !important;
+            border-color: #006169 !important;
+        }
+
+        .property-card img {
+            height: 180px;
+            object-fit: cover;
+            transition: all 0.4s ease;
+        }
+
+        .property-card:hover img {
+            transform: scale(1.03);
+        }
+
+        .property-card .card-body {
+            padding: 16px !important;
+        }
+
+        .property-card .card-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .property-card .card-text {
+            font-size: 0.8rem;
+            color: #6c757d;
+        }
+
+        .property-card .price {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #006169;
+        }
+
+        .property-card .badge-tag {
+            font-size: 0.65rem;
+            padding: 2px 10px;
+            border-radius: 20px;
+        }
+
+        .property-card .feature-icons {
+            font-size: 0.75rem;
+            color: #6c757d;
+        }
+
+        .property-card .feature-icons span {
+            margin-right: 8px;
+        }
+
+        .property-card .card-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            font-size: 0.65rem;
+            padding: 3px 12px;
+            border-radius: 20px;
+            z-index: 5;
+        }
+
+        .property-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 180px;
+            background: rgba(0, 0, 0, 0.3);
+            pointer-events: none;
+            transition: all 0.4s ease;
+            z-index: 1;
+        }
+
+        .property-card:hover::after {
+            background: rgba(0, 0, 0, 0.1);
+        }
+
+        /* ===== TESTIMONIAL CARDS ===== */
+        .testimonial-card {
+            transition: all 0.3s ease;
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid #e9ecef;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+        }
+
+        .testimonial-card:hover {
+            transform: scale(1.02);
+            box-shadow: 0 8px 30px rgba(0,105,92,0.08);
+            border-color: #00695c;
+        }
+
+        .testimonial-card .testimonial-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .testimonial-card .testimonial-header .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00695c, #00a896);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+
+        .testimonial-card .testimonial-header .user-info .name {
+            font-weight: 700;
+            color: #1a2a3a;
+            font-size: 0.95rem;
+        }
+
+        .testimonial-card .testimonial-header .user-info .location {
+            font-size: 0.75rem;
+            color: #6c757d;
+        }
+
+        .testimonial-card .testimonial-stars {
+            color: #ffc107;
+            font-size: 0.95rem;
+            margin-bottom: 6px;
+        }
+
+        .testimonial-card .testimonial-text {
+            color: #4a5a6a;
+            font-size: 0.9rem;
+            line-height: 1.7;
+            margin-bottom: 0;
+        }
+
+        /* ===== SECTION GROUPS ===== */
+        .section-group.group-1 {
+            padding: 25px 50px 30px 50px !important;
+            margin: 30px 30px 20px 30px !important;
+            border-radius: 24px !important;
+            border: 2px solid #dce3ea !important;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06) !important;
+            background: #f7f8fa !important;
+        }
+
+        .section-group.group-1 section {
+            background: transparent !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+            box-shadow: none !important;
+            border-radius: 0 !important;
+        }
+
+        .section-group.group-1 #categories {
+            margin-bottom: 40px !important;
+            padding-bottom: 30px !important;
+            border-bottom: 1px solid #dde3ea !important;
+        }
+
+        .section-group.group-2 {
+            padding: 40px 50px 45px 50px !important;
+            margin: 20px 30px 30px 30px !important;
+            border-radius: 24px !important;
+            border: 2px solid #dce3ea !important;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06) !important;
+            background: #f5f6f8 !important;
+        }
+
+        .section-group.group-2 section {
+            background: transparent !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+            box-shadow: none !important;
+            border-radius: 0 !important;
+        }
+
+        .section-group.group-2 #properties {
+            margin-bottom: 40px !important;
+            padding-bottom: 30px !important;
+            border-bottom: 1px solid #dde3ea !important;
+        }
+
+        .section-group .container {
+            padding-left: 20px !important;
+            padding-right: 20px !important;
+        }
+
+        /* ===== FOOTER ===== */
+        .footer-custom {
+            background: #00695c;
+            padding: 20px 0;
+            border-top: 2px solid #004d40;
+        }
+
+        @@media (max-width: 768px) {
+            .section-group.group-1 {
+                padding: 18px 20px 22px 20px !important;
+                margin: 20px 15px 8px 15px !important;
+                border-radius: 20px !important;
+            }
+
+            .section-group.group-1 #categories {
+                margin-bottom: 25px !important;
+                padding-bottom: 20px !important;
+            }
+
+            .section-group.group-2 {
+                padding: 25px 20px 30px 20px !important;
+                margin: 8px 15px 20px 15px !important;
+                border-radius: 20px !important;
+            }
+
+            .section-group.group-2 #properties {
+                margin-bottom: 25px !important;
+                padding-bottom: 20px !important;
+            }
+
+            .section-group .container {
+                padding-left: 10px !important;
+                padding-right: 10px !important;
+            }
+
+            section h2 {
+                font-size: 1.6rem !important;
+            }
+        }
+
+        @@media (max-width: 576px) {
+            .nav-icons .profile-btn span {
+                display: none;
+            }
+            .nav-icons .profile-btn {
+                padding: 4px 6px;
+            }
+            .hero-banner { min-height: auto; padding-bottom: 24px !important; }
+            .hero-banner .display-2 { font-size: clamp(2rem, 9vw, 3rem) !important; line-height: 1.08; }
+            .hero-banner .lead { font-size: 1rem; }
+            .search-container { margin: 12px 0 0 !important; padding: 14px !important; border-radius: 14px !important; }
+            .search-container form > .d-flex:first-child { display:grid !important; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:9px !important; }
+            .search-container form > .d-flex:first-child > * { width:100%; max-width:none !important; min-width:0; }
+            .search-container form > .d-flex:first-child input,
+            .search-container form > .d-flex:first-child button { grid-column:1 / -1; }
+            .search-container form > .d-flex:nth-child(2) { display:grid !important; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:9px !important; }
+            .search-container form > .d-flex:nth-child(2) select { width:100%; max-width:none !important; min-width:0; }
+            .search-container form > .d-flex:nth-child(2) .home-price-filter { width:100%; min-width:0; }
+        }
+
+        @@media (min-width: 577px) and (max-width: 991.98px) {
+            .home-search-panel .search-filters { grid-template-columns:repeat(3,minmax(0,1fr)); }
+        }
+
+        /* Homepage discovery sections */
+        .section-group.group-1,
+        .section-group.group-2 {
+            max-width: 1600px;
+            margin: 0 auto !important;
+            padding: clamp(30px, 3vw, 40px) clamp(20px, 5vw, 76px) !important;
+            border: 0 !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+        }
+
+        .section-group.group-1 { padding-bottom:0 !important; }
+        .section-group.group-2 { padding-top:0 !important; }
+
+        .section-group.group-1 { background: #f7f9f8 !important; }
+        .section-group.group-2 { background: #f7f9f8 !important; }
+
+        .section-group .container {
+            max-width: 1440px;
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+        }
+
+        .section-group.group-1 #categories,
+        .section-group.group-2 #properties {
+            margin-bottom: clamp(12px, 1.2vw, 18px) !important;
+            padding-bottom: clamp(18px, 1.6vw, 24px) !important;
+            border-bottom: 1px solid #e3e9e7 !important;
+        }
+
+        .section-group.group-2 #properties {
+            max-width:none;
+            margin-left:0 !important;
+            margin-right:0 !important;
+            padding:0 0 clamp(18px,1.6vw,24px) !important;
+            border:0 !important;
+            border-bottom:1px solid #e3e9e7 !important;
+            border-radius:0 !important;
+            background:transparent !important;
+            box-shadow:none !important;
+        }
+
+        .home-section-heading { max-width: 760px; margin: 0 auto 24px; }
+        .home-section-heading .eyebrow { display:inline-flex; align-items:center; gap:8px; margin-bottom:12px; color:#087e70; font-size:.76rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+        .home-section-heading .eyebrow::before { content:""; width:22px; height:2px; border-radius:2px; background:#00a896; }
+        .home-section-heading h2 { margin-bottom:10px; color:#142b35; font-size:clamp(1.8rem,3vw,2.5rem); letter-spacing:-.035em; }
+        .home-section-heading p { margin:0; color:#6b7b80; font-size:1.03rem; }
+
+        .category-tile { height:100%; border-radius:20px; background:#fff; box-shadow:0 8px 25px rgba(19,45,51,.07); transition:transform .25s ease,box-shadow .25s ease; }
+        .category-tile:hover { transform:translateY(-6px); box-shadow:0 18px 38px rgba(19,45,51,.14); }
+        .feature-card { min-height:250px !important; border-radius:20px !important; background:#193b3c !important; justify-content:flex-end; align-items:stretch; padding:0 !important; }
+        .feature-card .card-bg-image { opacity:1; filter:brightness(.88) saturate(.94); background-size:cover; background-position:center; }
+        .feature-card::after { content:""; position:absolute; inset:0; z-index:1; background:linear-gradient(180deg,rgba(6,25,27,.02) 22%,rgba(6,25,27,.86) 100%); }
+        .feature-card:hover .card-bg-image { opacity:1; filter:brightness(1) saturate(1); transform:scale(1.06); }
+        .feature-card .card-content { z-index:2; padding:22px; text-align:left; }
+        .feature-card .feature-icon { display:inline-flex; width:42px; height:42px; margin:0 0 18px; align-items:center; justify-content:center; border:1px solid rgba(255,255,255,.45); border-radius:13px; background:rgba(255,255,255,.18); color:#fff; font-size:1.35rem; backdrop-filter:blur(8px); }
+        .feature-card .card-content h6 { margin-bottom:6px !important; font-size:1.1rem; }
+        .feature-card .card-content p { display:flex; align-items:center; gap:6px; margin:0; color:rgba(255,255,255,.82) !important; font-size:.86rem; }
+        .feature-card .card-content p::after { content:"→"; font-size:1.05rem; margin-left:auto; }
+
+        .section-group.group-1 #areas { position:relative; overflow:hidden; padding:clamp(48px,6vw,82px) clamp(22px,4vw,56px); border:1px solid #e4eeeb; border-radius:30px; background:radial-gradient(ellipse at 4% 0%,rgba(173,226,215,.38),transparent 32%),linear-gradient(145deg,#f5faf8,#edf5f3 58%,#f8faf9); }
+        #areas .home-section-heading { margin-bottom:30px; }
+        .area-card { position:relative; isolation:isolate; display:flex; flex-direction:column; overflow:hidden; min-height:340px !important; align-items:stretch; justify-content:flex-start; padding:0 !important; text-align:left; border:1px solid rgba(218,232,227,.95) !important; border-radius:22px !important; background:#fff !important; box-shadow:0 12px 34px rgba(23,61,57,.075) !important; transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease; }
+        .area-card::before, .area-card::after { content:none !important; }
+        .area-card:hover { transform:translateY(-5px); border-color:rgba(0,121,107,.28) !important; box-shadow:0 20px 42px rgba(19,70,61,.14) !important; }
+        .area-visual { position:relative; min-height:142px; flex:0 0 142px; overflow:hidden; background-color:#dce9e5; background-position:center; background-size:cover; }
+        .area-visual::after { position:absolute; inset:0; background:linear-gradient(180deg,rgba(10,28,31,.03) 25%,rgba(10,28,31,.52) 100%); content:""; }
+        .area-visual-badge { position:absolute; z-index:1; left:16px; bottom:14px; display:inline-flex; align-items:center; gap:7px; padding:7px 11px; border:1px solid rgba(255,255,255,.42); border-radius:999px; background:rgba(13,42,43,.66); color:#fff; font-size:.72rem; font-weight:750; letter-spacing:.035em; text-decoration:none; backdrop-filter:blur(8px); transition:background .2s ease,transform .2s ease,border-color .2s ease; }
+        button.area-visual-badge { cursor:pointer; font-family:inherit; }
+        .area-visual-badge:hover { transform:translateY(-2px); border-color:#fff; background:rgba(0,105,92,.92); color:#fff; }
+        .area-map-modal .modal-content { overflow:hidden; border:1px solid rgba(220,235,230,.9); border-radius:24px; box-shadow:0 28px 90px rgba(4,34,34,.28); }
+        .area-map-modal .modal-header { padding:22px 26px; border:0; background:linear-gradient(120deg,#f4fbf8,#e7f5ef); }
+        .area-map-modal .modal-title { color:#143b35; font-size:1.35rem; font-weight:800; letter-spacing:-.035em; }
+        .area-map-modal-kicker { display:block; margin-bottom:5px; color:#008b78; font-size:.68rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
+        .area-map-modal .btn-close { margin:0; padding:11px; border:1px solid #dce9e5; border-radius:50%; background-color:#fff; opacity:.8; }
+        .area-map-modal-body { padding:0 26px 26px; background:#f8fbfa; }
+        .area-map-summary { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:14px 0; color:#60736d; font-size:.84rem; }
+        .area-map-summary strong { color:#193b35; font-size:.95rem; }
+        .area-map-frame-wrap { overflow:hidden; height:min(58vh,520px); min-height:300px; border:1px solid #dbe8e4; border-radius:17px; background:linear-gradient(135deg,#e9f2ee,#f9fbfa); box-shadow:0 10px 28px rgba(20,63,54,.08); }
+        .area-map-frame { width:100%; height:100%; border:0; }
+        .area-map-actions { display:flex; justify-content:space-between; align-items:center; gap:14px; padding-top:17px; }
+        .area-map-note { color:#7a8c86; font-size:.76rem; }
+        .area-map-open { display:inline-flex; align-items:center; gap:8px; padding:10px 15px; border-radius:11px; color:#fff; background:#00796b; font-size:.82rem; font-weight:750; text-decoration:none; white-space:nowrap; }
+        .area-map-open:hover { color:#fff; background:#00685c; }
+        @@media(max-width:575.98px){.area-map-modal .modal-header{padding:18px}.area-map-modal-body{padding:0 16px 18px}.area-map-frame-wrap{min-height:260px;height:48vh}.area-map-actions{align-items:flex-start;flex-direction:column}}
+        .area-card-content { display:flex; flex:1; flex-direction:column; padding:18px 20px 0; }
+        .area-card .area-card-top { display:flex; align-items:center; gap:9px; margin:0 0 8px; }
+        .area-card .area-pin { display:none; }
+        .area-card .area-kicker { color:#81918e; font-size:.67rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase; }
+        .area-card h6 { margin:0 !important; color:#17353a; font-size:1.23rem; letter-spacing:-.025em; }
+        .area-card .area-listings { display:inline-flex; align-items:center; gap:6px; width:max-content; margin-top:10px; padding:6px 10px; border:1px solid #e1eee9; border-radius:999px; background:#f3f9f6; color:#58736d; font-size:.76rem; font-weight:700; }
+        .area-card .area-listings i { color:#008b78; }
+        .area-actions { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:10px; margin-top:auto; padding:16px 20px 18px; }
+        .area-actions form { min-width:0; }
+        .area-follow-btn { display:inline-flex; width:100%; min-height:44px; align-items:center; justify-content:center; gap:7px; padding:0 14px; border:1px solid #00695c; border-radius:12px; background:#00695c; color:#fff; font-size:.86rem; font-weight:750; text-decoration:none; box-shadow:0 5px 12px rgba(0,105,92,.13); transition:background .2s ease,color .2s ease,transform .2s ease,box-shadow .2s ease; }
+        .area-follow-btn:hover { transform:translateY(-1px); background:#00564c; color:#fff; box-shadow:0 8px 18px rgba(0,105,92,.2); }
+        .area-follow-btn.is-following { border-color:#cfe9de; background:#eaf6f0; color:#137356; cursor:default; box-shadow:none; }
+        .area-follow-btn.is-following:hover { border-color:#f0c9c6; background:#fff3f2; color:#a6413c; box-shadow:none; }
+        .area-view-link { display:inline-flex; min-height:44px; align-items:center; justify-content:center; gap:7px; padding:0 12px; border:1px solid #dceae5; border-radius:12px; background:#f8fbf9; color:#496b66; font-size:.82rem; font-weight:750; text-decoration:none; white-space:nowrap; transition:color .2s ease,border-color .2s ease,background .2s ease; }
+        .area-view-link:hover { border-color:#b8ddd1; background:#edf8f3; color:#00796b; }
+        .area-follow-btn:disabled { opacity:1; }
+
+        .property-card { border-radius:24px !important; box-shadow:0 8px 25px rgba(19,45,51,.07) !important; }
+        .property-card img { height:245px; object-fit:cover; }
+        .property-card::after { height:245px; background:linear-gradient(180deg,rgba(0,0,0,.18),transparent 65%) !important; }
+        .property-card .card-title { color:#19333d; }
+        .testimonial-card { height:100%; border-radius:20px; box-shadow:0 8px 25px rgba(19,45,51,.05); }
+
+        .property-carousel { position:relative; width:100%; overflow:hidden; padding:8px 0 12px; border:0; border-radius:30px; background:transparent; box-shadow:none; }
+        .property-carousel-controls { position:absolute; z-index:5; inset:0; display:flex; align-items:center; justify-content:space-between; pointer-events:none; }
+        .property-carousel-controls button { display:inline-flex; width:44px; height:44px; align-items:center; justify-content:center; border:1px solid #dce6e3; border-radius:50%; background:#fff; color:#00695c; font-size:1.05rem; box-shadow:0 4px 12px rgba(18,45,50,.06); transition:background .2s ease,color .2s ease,transform .2s ease; }
+        .property-carousel-controls button { pointer-events:auto; }
+        .property-carousel-controls button:hover { transform:scale(1.06); background:#00695c; color:#fff; }
+        .property-carousel-viewport { overflow-x:auto; overflow-y:hidden; padding:12px 0 26px; border-radius:26px; scrollbar-width:thin; scrollbar-color:#9fc7bd transparent; }
+        .property-carousel.is-ready .property-carousel-viewport { overflow:hidden; }
+        .property-carousel-track { position:relative; display:flex; width:max-content; align-items:stretch; gap:26px; will-change:transform; }
+        .property-carousel.is-ready .property-carousel-track { transition:transform .72s cubic-bezier(.22,.72,.24,1); }
+        .property-carousel-slide { flex:0 0 var(--carousel-slide-width,420px); transition:filter .55s ease; filter:brightness(var(--carousel-brightness,.72)) saturate(.9); }
+        .property-carousel-slide.is-active { z-index:2; filter:none; }
+        .property-carousel-slide.is-neighbor { position:relative; filter:brightness(.96) saturate(.97); }
+        .property-carousel-slide.is-left-neighbor::after,
+        .property-carousel-slide.is-right-neighbor::after { position:absolute; z-index:3; inset:0; border-radius:24px; content:""; pointer-events:none; }
+        .property-carousel-slide.is-left-neighbor::after { background:linear-gradient(90deg,rgba(14,27,33,.08) 0%,rgba(14,27,33,.12) 30%,transparent 68%); }
+        .property-carousel-slide.is-right-neighbor::after { background:linear-gradient(270deg,rgba(14,27,33,.08) 0%,rgba(14,27,33,.12) 30%,transparent 68%); }
+        .property-carousel-slide.is-far { filter:brightness(var(--carousel-brightness,.72)) saturate(.88); }
+        .property-carousel-slide .property-card { height:100%; }
+        .property-carousel .property-carousel-status { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+
+        .home-tools-section { max-width:1600px; margin:0 auto; padding:clamp(30px,3vw,40px) clamp(20px,5vw,76px); background:#f7f9f8; }
+        .home-tools-section .container { max-width:1440px; padding:0 !important; }
+        .home-tools-heading { max-width:820px; margin:0 auto 26px; text-align:center; }
+        .home-tools-heading .eyebrow { display:inline-flex; align-items:center; gap:8px; margin-bottom:10px; color:#087e70; font-size:.76rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+        .home-tools-heading .eyebrow::before { width:22px; height:2px; border-radius:2px; background:#00a896; content:""; }
+        .home-tools-heading h2 { margin-bottom:8px; color:#142b35; font-size:clamp(1.75rem,3vw,2.35rem); letter-spacing:-.035em; }
+        .home-tools-heading p { margin:0; color:#6b7b80; }
+        .home-tools-list { display:flex; flex-direction:column; overflow:hidden; border:1px solid #e1ebe7; border-radius:30px; background:#fff; box-shadow:0 16px 42px rgba(21,56,51,.08); }
+        .home-tool-panel { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); min-height:430px; overflow:hidden; border:0; border-bottom:1px solid #e5eeeb; border-radius:0; background:#fff; }
+        .home-tool-panel:last-child { border-bottom:0; }
+        .home-tool-panel.is-reversed { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+        .home-tool-panel.is-reversed .home-tool-image { order:2; }
+        .home-tool-image { position:relative; min-height:430px; overflow:hidden; background:#dce9e5; }
+        .home-tool-image::after { position:absolute; inset:0; background:linear-gradient(90deg,rgba(6,27,31,.05),rgba(6,27,31,.16)); content:""; pointer-events:none; }
+        .home-tool-panel.is-reversed .home-tool-image::after { background:linear-gradient(270deg,rgba(6,27,31,.05),rgba(6,27,31,.16)); }
+        .home-tool-image img { width:100%; height:100%; min-height:430px; object-fit:cover; transition:transform .6s cubic-bezier(.2,.7,.2,1); }
+        .home-tool-panel:hover .home-tool-image img { transform:scale(1.035); }
+        .home-tool-copy { display:flex; flex-direction:column; align-items:flex-start; justify-content:center; padding:clamp(36px,5vw,76px); }
+        .home-tool-copy .eyebrow { display:inline-flex; align-items:center; gap:8px; margin-bottom:14px; color:#087e70; font-size:.76rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase; }
+        .home-tool-copy h3 { max-width:560px; margin:0 0 12px; color:#17333c; font-size:clamp(1.55rem,2.3vw,2rem); font-weight:750; letter-spacing:-.035em; line-height:1.18; }
+        .home-tool-copy p { max-width:580px; margin:0 0 20px; color:#687b80; font-size:1rem; line-height:1.7; }
+        .home-tool-points { display:flex; flex-wrap:wrap; gap:9px; margin:0 0 24px; padding:0; list-style:none; }
+        .home-tool-points li { display:inline-flex; align-items:center; gap:7px; padding:7px 10px; border:1px solid #e3eee9; border-radius:999px; background:#f7fbf9; color:#496761; font-size:.78rem; font-weight:650; }
+        .home-tool-points i { color:#008b78; }
+        .home-tool-cta { display:inline-flex; min-height:48px; align-items:center; justify-content:center; gap:10px; padding:0 19px; border:1px solid #00695c; border-radius:13px; background:#00695c; color:#fff; font-size:.9rem; font-weight:750; text-decoration:none; box-shadow:0 8px 18px rgba(0,105,92,.16); transition:transform .2s ease,background .2s ease,box-shadow .2s ease; }
+        .home-tool-cta:hover { transform:translateY(-2px); background:#00564c; color:#fff; box-shadow:0 12px 23px rgba(0,105,92,.22); }
+
+        @@media (max-width: 768px) {
+            .section-group.group-1 { padding:28px 20px 0 !important; }
+            .section-group.group-2 { padding:0 20px 28px !important; }
+            .section-group.group-1 #categories,
+            .section-group.group-2 #properties { margin-bottom:10px !important; padding-bottom:16px !important; }
+            .home-section-heading { margin-bottom:20px; }
+            .feature-card { min-height:220px !important; }
+            #areas { padding:38px 18px !important; border-radius:22px !important; }
+            .area-card { min-height:320px !important; padding:0 !important; }
+            .area-visual { min-height:132px; flex-basis:132px; }
+            .area-card-content { padding:17px 17px 0; }
+            .area-actions { grid-template-columns:minmax(0,1fr) auto; gap:8px; padding:14px 17px 17px; }
+            .area-follow-btn { padding:0 10px; font-size:.8rem; }
+            .area-view-link { padding:0 9px; font-size:.78rem; }
+            .property-carousel { padding:8px 0 12px; border-radius:24px; }
+            .property-carousel-controls button { width:38px; height:38px; }
+            .home-tools-section { padding:28px 20px; }
+            .home-tools-list { border-radius:24px; }
+            .home-tool-panel, .home-tool-panel.is-reversed { grid-template-columns:1fr; min-height:unset; }
+            .home-tool-panel.is-reversed .home-tool-image { order:0; }
+            .home-tool-image, .home-tool-image img { min-height:270px; height:270px; }
+            .home-tool-copy { padding:32px 26px 36px; }
+        }
+    </style>
+}
+<header class="hero-banner">
+        <div class="container px-4 px-lg-5 py-5">
+            <div class="text-center text-white pt-3">
+                <h1 class="display-2 fw-bold mb-3" style="font-size: 3.5rem;">Real homes live here</h1>
+                <p class="lead mb-4">Real Data. Real Brokers. Real Properties.</p>
+                <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+                    <a asp-controller="Properties" asp-action="Index" class="badge bg-secondary px-3 py-2 rounded-pill badge-btn text-decoration-none">Properties</a>
+                    <a asp-controller="Properties" asp-action="Index" asp-route-listingType="UnderConstruction" class="badge bg-secondary px-3 py-2 rounded-pill badge-btn text-decoration-none">New Projects</a>
+                    <a asp-controller="Events" asp-action="Index" class="badge bg-secondary px-3 py-2 rounded-pill badge-btn text-decoration-none">Events</a>
+                    <a asp-controller="Tools" asp-action="LoanCalculator" class="badge bg-secondary px-3 py-2 rounded-pill badge-btn text-decoration-none">Loan Calculator</a>
+                    <a asp-controller="Properties" asp-action="Index" asp-route-listingType="ForSale" class="badge bg-success px-3 py-2 rounded-pill badge-btn text-decoration-none">For Sale</a>
+                    <a asp-controller="Properties" asp-action="Index" asp-route-listingType="ForRent" class="badge bg-info px-3 py-2 rounded-pill badge-btn text-decoration-none">For Rent</a>
+                </div>
+            </div>
+
+            <div class="search-container home-search-panel">
+  <form id="homePropertySearch" asp-controller="Properties" asp-action="Index" method="get">
+    <div class="d-flex home-search-fields">
+      <a asp-controller="Properties" asp-action="Index" class="search-mode-link">Properties</a>
+      <select name="listingType" class="form-select" style="max-width:190px"><option value="">Buy or rent</option><option value="ForSale">Buy</option><option value="ForRent">Rent</option></select>
+      <input name="area" class="form-control" placeholder="Enter area, e.g. Gulshan" />
+      <button type="submit" class="search-submit">Search</button>
+    </div>
+    <div class="d-flex gap-2 flex-wrap search-filters">
+      <select name="propertyTypeId" class="form-select search-filter-type"><option value="">All property types</option>
+        @foreach (var type in Model.Types) { <option value="@type.Id">@type.Name</option> }
+      </select>
+      <select name="bedrooms" class="form-select search-filter-beds" aria-label="Minimum bedrooms"><option value="">Any bedrooms</option><option value="1">1+ bedrooms</option><option value="2">2+ bedrooms</option><option value="3">3+ bedrooms</option><option value="4">4+ bedrooms</option></select>
+      <select name="bathrooms" class="form-select search-filter-baths" aria-label="Minimum bathrooms"><option value="">Any bathrooms</option><option value="1">1+ bathrooms</option><option value="2">2+ bathrooms</option><option value="3">3+ bathrooms</option><option value="4">4+ bathrooms</option></select>
+      <input class="form-control home-price-filter" type="number" name="minPrice" min="0" inputmode="numeric" placeholder="Min price ৳" aria-label="Minimum price" />
+      <input class="form-control home-price-filter" type="number" name="maxPrice" min="0" inputmode="numeric" placeholder="Max price ৳" aria-label="Maximum price" />
+    </div>
+    <div class="home-search-empty-state" data-home-search-message role="status" aria-live="polite"><i class="bi bi-info-circle me-1"></i>Enter an area or choose at least one search filter to continue.</div>
+  </form>
+</div>
+
+<div class="text-center mt-1">
+          
+            </div>
+        </div>
+    </header>
+
+    <!-- ===== GROUP 1: BROWSE + FOLLOW ===== -->
+    <div class="section-group group-1">
+
+        <!-- ===== BROWSE BY PROPERTY TYPE ===== -->
+        <section id="categories">
+            <div class="container px-4 px-lg-5">
+                <div class="home-section-heading text-center">
+                    <span class="eyebrow">Find your place</span>
+                    <h2 class="fw-bolder">Explore homes by type</h2>
+                    <p>Browse real listings across Bangladesh and find a place that fits your plans.</p>
+                </div>
+                <div class="row g-4 justify-content-center">
+@for (var i = 0; i < Model.Types.Count; i++)
+{
+    var type = Model.Types[i];
+    var categoryImage = type.Name.Contains("Apartment", StringComparison.OrdinalIgnoreCase) ? "/assets/photo3.jpg"
+        : type.Name.Contains("Villa", StringComparison.OrdinalIgnoreCase) ? "/assets/photo2.jpg"
+        : type.Name.Contains("House", StringComparison.OrdinalIgnoreCase) ? "/assets/homes.jpg"
+        : type.Name.Contains("Land", StringComparison.OrdinalIgnoreCase) ? "/assets/geen.png"
+        : type.Name.Contains("Shop", StringComparison.OrdinalIgnoreCase) ? "/assets/photo1.jpg"
+        : type.Name.Contains("Office", StringComparison.OrdinalIgnoreCase) ? "/assets/office.jpg"
+        : "/assets/hero3.png";
+    var categoryIcon = type.Name.Contains("Apartment", StringComparison.OrdinalIgnoreCase) ? "bi-building"
+        : type.Name.Contains("Villa", StringComparison.OrdinalIgnoreCase) ? "bi-house-door-fill"
+        : type.Name.Contains("House", StringComparison.OrdinalIgnoreCase) ? "bi-house"
+        : type.Name.Contains("Land", StringComparison.OrdinalIgnoreCase) ? "bi-geo-alt"
+        : type.Name.Contains("Shop", StringComparison.OrdinalIgnoreCase) ? "bi-shop"
+        : "bi-briefcase";
+    <div class="col-sm-6 col-lg-4">
+        <a class="text-decoration-none" href="/Properties?propertyTypeId=@type.Id">
+            <div class="card feature-card category-tile shadow-sm">
+                <div class="card-bg-image" style="background-image:url('@categoryImage')" aria-hidden="true"></div>
+                <div class="card-content"><span class="feature-icon"><i class="bi @categoryIcon"></i></span><h6 class="fw-bold">@type.Name</h6><p>@type.Count available listings</p></div>
+            </div>
+        </a>
+    </div>
+}
+</div>
+</div>
+</section><!-- ===== FOLLOW AREAS ===== -->
+        <section id="areas">
+            <div class="container px-4 px-lg-5">
+                <div class="home-section-heading text-center">
+                    <span class="eyebrow">Local market alerts</span>
+                    <h2 class="fw-bolder">Follow your favorite areas</h2>
+                    <p>Save the neighborhoods you love and get an alert when a new listing arrives.</p>
+                </div>
+                @if (TempData["AreaFollowSuccess"] is string followSuccess) { <div class="alert alert-success rounded-3 mb-4" role="status"><i class="bi bi-check-circle me-2"></i>@followSuccess</div> }
+                @if (TempData["AreaFollowError"] is string followError) { <div class="alert alert-danger rounded-3 mb-4" role="alert">@followError</div> }
+                <div class="alert alert-success rounded-3 mb-4" role="status" data-area-feedback hidden></div>
+                <div class="row g-4 justify-content-center">
+@foreach (var location in Model.Locations.Where(location => !string.Equals(location.AreaName, "Uttara", StringComparison.OrdinalIgnoreCase)))
+{
+    var areaImage = location.AreaName.Contains("Banani", StringComparison.OrdinalIgnoreCase) ? "/assets/banani.jpg"
+        : location.AreaName.Contains("Bashundhara", StringComparison.OrdinalIgnoreCase) ? "/assets/bashundhara.jpg"
+        : location.AreaName.Contains("Dhanmondi", StringComparison.OrdinalIgnoreCase) ? "/assets/dhanmondi.jpg"
+        : location.AreaName.Contains("Gulshan", StringComparison.OrdinalIgnoreCase) ? "/assets/gulshan.jpg"
+        : location.AreaName.Contains("Mirpur", StringComparison.OrdinalIgnoreCase) ? "/assets/mirpur.webp"
+        : location.AreaName.Contains("Purbachal", StringComparison.OrdinalIgnoreCase) ? "/assets/purbachal.jpg"
+        : "/assets/area.avif";
+    <div class="col-sm-6 col-lg-4">
+        <div class="area-card rounded-4">
+            <div class="area-visual" style="background-image:url('@areaImage')" role="img" aria-label="Property view for @location.AreaName">
+                <button class="area-visual-badge" type="button" data-area-map-open data-area="@location.AreaName" data-map-query="@Uri.EscapeDataString(location.AreaName + ", Dhaka, Bangladesh")" aria-label="View @location.AreaName map"><i class="bi bi-geo-alt-fill"></i> Neighborhood guide</button>
+            </div>
+            <div class="area-card-content">
+                <div class="area-card-top"><span class="area-kicker">Explore the neighborhood</span></div>
+                <h6 class="fw-bold mb-1">@location.AreaName</h6>
+                <small class="area-listings"><i class="bi bi-buildings"></i>@location.Listings @(location.Listings == 1 ? "active home" : "active homes")</small>
+            </div>
+            <div class="area-actions">
+            @if (Model.FollowedLocationIds.Contains(location.Id))
+            {
+                <form data-area-follow-form data-follow-url="@Url.Action("FollowArea", "Home")" data-unfollow-url="@Url.Action("UnfollowArea", "Home")" action="@Url.Action("UnfollowArea", "Home")" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="locationId" value="@location.Id" />
+                    <button class="area-follow-btn is-following" type="submit"><i class="bi bi-bell-slash"></i> Unfollow</button>
+                </form>
+            }
+            else if (User.IsInRole("Buyer"))
+            {
+                <form data-area-follow-form data-follow-url="@Url.Action("FollowArea", "Home")" data-unfollow-url="@Url.Action("UnfollowArea", "Home")" asp-controller="Home" asp-action="FollowArea" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="locationId" value="@location.Id" />
+                    <button class="area-follow-btn" type="submit"><i class="bi bi-plus-lg"></i> Follow area</button>
+                </form>
+            }
+            else if (User.Identity?.IsAuthenticated == true)
+            {
+                <a class="area-follow-btn" asp-controller="Account" asp-action="AccessDenied" asp-route-requiredRole="Buyer"><i class="bi bi-person-check"></i> Buyer account required</a>
+            }
+            else
+            {
+                <a class="area-follow-btn" asp-controller="Account" asp-action="Login" asp-route-returnUrl="/#areas"><i class="bi bi-plus-lg"></i> Follow area</a>
+            }
+            <a class="area-view-link" asp-controller="Properties" asp-action="AreaGuide" asp-route-area="@location.AreaName">View guide <i class="bi bi-arrow-right"></i></a>
+            </div>
+        </div>
+    </div>
+}
+</div>
+</div>
+</section>
+</div>
+
+<section class="home-tools-section" aria-labelledby="home-tools-heading">
+    <div class="container">
+        <div class="home-tools-heading">
+            <span class="eyebrow">Tools for your next move</span>
+            <h2 id="home-tools-heading">Plan with confidence</h2>
+            <p>Make smarter property decisions with practical tools and neighborhood insights.</p>
+        </div>
+
+        <div class="home-tools-list">
+            <article class="home-tool-panel">
+                <div class="home-tool-image">
+                    <img src="/assets/loan.avif" alt="Homebuyer reviewing financing options" loading="lazy" />
+                </div>
+                <div class="home-tool-copy">
+                    <span class="eyebrow"><i class="bi bi-pie-chart"></i> Understand your budget</span>
+                    <h3>See what your monthly home loan could look like.</h3>
+                    <p>Estimate a comfortable payment using your property price, down payment, interest rate, and loan term.</p>
+                    <ul class="home-tool-points">
+                        <li><i class="bi bi-check-circle-fill"></i> Monthly payment estimate</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Clear cost breakdown</li>
+                    </ul>
+                    <a class="home-tool-cta" asp-controller="Tools" asp-action="LoanCalculator">Open loan calculator <i class="bi bi-arrow-right"></i></a>
+                </div>
+            </article>
+
+            <article class="home-tool-panel is-reversed">
+                <div class="home-tool-image">
+                    <img src="/assets/area.avif" alt="A welcoming neighborhood and local community" loading="lazy" />
+                </div>
+                <div class="home-tool-copy">
+                    <span class="eyebrow"><i class="bi bi-map"></i> Find your kind of place</span>
+                    <h3>Get to know the areas where you could feel at home.</h3>
+                    <p>Explore available homes by neighborhood and compare the locations that fit your day-to-day life.</p>
+                    <ul class="home-tool-points">
+                        <li><i class="bi bi-check-circle-fill"></i> Browse local listings</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Save favorite areas</li>
+                    </ul>
+                    <a class="home-tool-cta" asp-controller="Properties" asp-action="Index">Explore local homes <i class="bi bi-arrow-right"></i></a>
+                </div>
+            </article>
+        </div>
+    </div>
+</section>
+
+<!-- ===== GROUP 2: PROPERTIES + TESTIMONIALS ===== -->
+    <div class="section-group group-2">
+
+        <!-- ===== FEATURED PROPERTIES ===== -->
+        <section id="properties">
+            <div class="container px-4 px-lg-5">
+                <div class="home-section-heading text-center">
+                    <span class="eyebrow">Handpicked for you</span>
+                    <h2 class="fw-bolder">Featured properties</h2>
+                    <p>Explore standout listings selected from the homes currently available.</p>
+                </div>
+
+                @if (Model.Properties.Count == 0)
+                {
+                    <p class="alert alert-light text-center">@(Model.ApiUnavailable ? "Property data is temporarily unavailable. Please try again shortly." : "There are no approved listings yet. Please check again soon.")</p>
+                }
+                else
+                {
+                    <div class="property-carousel" data-property-carousel role="region" aria-roledescription="carousel" aria-label="Featured properties">
+                        <div class="property-carousel-controls">
+                            <button type="button" data-carousel-prev aria-label="Previous properties"><i class="bi bi-arrow-left"></i></button>
+                            <button type="button" data-carousel-next aria-label="Next properties"><i class="bi bi-arrow-right"></i></button>
+                        </div>
+                        <div class="property-carousel-viewport" data-carousel-viewport>
+                            <div class="property-carousel-track" data-carousel-track>
+                                @foreach (var property in Model.Properties)
+                                {
+                                    <div class="property-carousel-slide" data-carousel-slide role="group" aria-roledescription="slide" aria-label="@property.Title">
+                                        <a class="text-decoration-none text-reset" href="/Properties/Details/@property.Id">
+                                            <div class="card property-card shadow-sm position-relative">
+                                                <img src="@(string.IsNullOrWhiteSpace(property.Image) ? "/assets/photo3.jpg" : property.Image)" alt="@property.Title" />
+                                                <span class="card-badge badge bg-primary">@property.ListingType</span>
+                                                <div class="card-body"><h6 class="card-title">@property.Title</h6><p class="card-text">@property.Type · @property.Area</p>
+                                                    <div class="price">৳ @property.Price.ToString("N0")</div>
+                                                    <div class="feature-icons mt-2"><span>@property.Bedrooms Beds</span> <span>@property.Bathrooms Baths</span></div>
+                                                </div>
+                                            </div>
+                                        </a>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                        <span class="property-carousel-status" data-carousel-status aria-live="polite"></span>
+                    </div>
+                }
+</div>
+</section>
+
+        <!-- ===== TESTIMONIALS ===== -->
+        <section id="testimonials">
+            <div class="container px-4 px-lg-5">
+                <div class="home-section-heading text-center">
+                    <span class="eyebrow">Trusted by home seekers</span>
+                    <h2 class="fw-bolder">What our clients say</h2>
+                    <p>Stories from people who found their next home with South Window.</p>
+                </div>
+
+                <div class="row g-4">
+@if (Model.Testimonials.Count == 0)
+{
+  <div class="col-12"><p class="text-muted text-center">No published reviews yet.</p></div>
+}
+@foreach (var review in Model.Testimonials)
+{
+  <div class="col-md-4"><div class="testimonial-card">
+    <div class="testimonial-header"><div class="avatar">@string.Concat(review.AuthorName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(part => part[0]))</div>
+      <div class="user-info"><div class="name">@review.AuthorName</div><div class="location"><i class="bi bi-geo-alt"></i> @review.LocationName</div></div>
+    </div>
+    <div class="testimonial-stars">@(new string('★', Math.Clamp(review.Rating, 0, 5)))</div>
+    <div class="testimonial-text">@review.ReviewText</div>
+  </div></div>
+}
+</div>
+<!-- View All Testimonials Button -->
+                <div class="text-center mt-4">
+                    <a asp-controller="Testimonials" asp-action="Index" class="btn btn-outline-primary rounded-pill px-4" style="border-color: #00695c; color: #00695c; font-weight: 600;">
+                        <i class="bi bi-arrow-right me-2"></i>View All Testimonials
+                    </a>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- ===== FOOTER ===== -->
+
+<div class="modal fade area-map-modal" id="areaMapModal" tabindex="-1" aria-labelledby="areaMapModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl modal-fullscreen-md-down">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div><span class="area-map-modal-kicker"><i class="bi bi-compass me-1"></i> Neighborhood guide</span><h2 class="modal-title" id="areaMapModalTitle">Explore the area</h2></div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close map"></button>
+            </div>
+            <div class="area-map-modal-body">
+                <div class="area-map-summary"><span>Explore nearby streets and landmarks around <strong data-area-map-name>Dhaka</strong>.</span><i class="bi bi-geo-alt-fill text-success fs-5" aria-hidden="true"></i></div>
+                <div class="area-map-frame-wrap"><iframe class="area-map-frame" title="Neighborhood map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
+                <div class="area-map-actions"><span class="area-map-note"><i class="bi bi-info-circle me-1"></i>Map data and directions are provided by Google Maps.</span><a class="area-map-open" href="#" target="_blank" rel="noopener noreferrer"><i class="bi bi-box-arrow-up-right"></i>Open in Google Maps</a></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (() => {
+            const homeSearchForm = document.getElementById('homePropertySearch');
+            const homeSearchMessage = homeSearchForm?.querySelector('[data-home-search-message]');
+            const searchableFields = ['area', 'listingType', 'propertyTypeId', 'bedrooms', 'bathrooms', 'minPrice', 'maxPrice'];
+            homeSearchForm?.addEventListener('submit', (event) => {
+                const hasCriteria = searchableFields.some((name) => {
+                    const field = homeSearchForm.elements.namedItem(name);
+                    return field instanceof HTMLInputElement || field instanceof HTMLSelectElement
+                        ? field.value.trim().length > 0
+                        : false;
+                });
+                if (hasCriteria) return;
+                event.preventDefault();
+                homeSearchMessage?.classList.add('is-visible');
+                homeSearchForm.querySelector('[name="area"]')?.focus();
+            });
+            homeSearchForm?.addEventListener('input', () => homeSearchMessage?.classList.remove('is-visible'));
+            homeSearchForm?.addEventListener('change', () => homeSearchMessage?.classList.remove('is-visible'));
+
+            const mapModalElement = document.getElementById('areaMapModal');
+            const mapFrame = mapModalElement?.querySelector('.area-map-frame');
+            const mapName = mapModalElement?.querySelector('[data-area-map-name]');
+            const mapExternalLink = mapModalElement?.querySelector('.area-map-open');
+            const mapModal = mapModalElement && window.bootstrap ? bootstrap.Modal.getOrCreateInstance(mapModalElement) : null;
+            document.querySelectorAll('[data-area-map-open]').forEach((trigger) => {
+                trigger.addEventListener('click', () => {
+                    const area = trigger.dataset.area || 'Dhaka';
+                    const query = trigger.dataset.mapQuery || encodeURIComponent(`${area}, Dhaka, Bangladesh`);
+                    if (mapName) mapName.textContent = area;
+                    if (mapFrame) mapFrame.src = `https://www.google.com/maps?q=${query}&output=embed`;
+                    if (mapExternalLink) mapExternalLink.href = `https://www.google.com/maps/search/?api=1&query=${query}`;
+                    mapModal?.show();
+                });
+            });
+            mapModalElement?.addEventListener('hidden.bs.modal', () => { if (mapFrame) mapFrame.src = ''; });
+
+            const areaFeedback = document.querySelector('[data-area-feedback]');
+            document.querySelectorAll('[data-area-follow-form]').forEach((form) => {
+                form.addEventListener('submit', async (event) => {
+                    event.preventDefault();
+                    const button = form.querySelector('button[type="submit"]');
+                    if (!button || button.disabled) return;
+
+                    const wasFollowing = button.classList.contains('is-following');
+                    button.disabled = true;
+                    button.innerHTML = '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Saving…';
+                    try {
+                        const response = await fetch(form.action, {
+                            method: 'POST',
+                            body: new FormData(form),
+                            headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+                        });
+                        const result = await response.json();
+                        if (!response.ok || !result.success) throw new Error(result.error || 'Your change could not be saved. Please try again.');
+
+                        const following = Boolean(result.following);
+                        form.action = following ? form.dataset.unfollowUrl : form.dataset.followUrl;
+                        button.classList.toggle('is-following', following);
+                        button.innerHTML = following
+                            ? '<i class="bi bi-bell-slash"></i> Unfollow'
+                            : '<i class="bi bi-plus-lg"></i> Follow area';
+                        if (areaFeedback) {
+                            areaFeedback.className = 'alert alert-success rounded-3 mb-4';
+                            areaFeedback.textContent = following ? 'Area followed. New listing alerts are enabled.' : 'Area unfollowed. Alerts for this area are turned off.';
+                            areaFeedback.hidden = false;
+                        }
+                    } catch (error) {
+                        button.innerHTML = wasFollowing
+                            ? '<i class="bi bi-bell-slash"></i> Unfollow'
+                            : '<i class="bi bi-plus-lg"></i> Follow area';
+                        if (areaFeedback) {
+                            areaFeedback.className = 'alert alert-danger rounded-3 mb-4';
+                            areaFeedback.textContent = error instanceof Error ? error.message : 'Your change could not be saved. Please try again.';
+                            areaFeedback.hidden = false;
+                        }
+                    } finally {
+                        button.disabled = false;
+                    }
+                });
+            });
+
+            const carousel = document.querySelector('[data-property-carousel]');
+            if (!carousel) return;
+
+            const viewport = carousel.querySelector('[data-carousel-viewport]');
+            const track = carousel.querySelector('[data-carousel-track]');
+            const previousButton = carousel.querySelector('[data-carousel-prev]');
+            const nextButton = carousel.querySelector('[data-carousel-next]');
+            const status = carousel.querySelector('[data-carousel-status]');
+            const originalSlides = Array.from(track.querySelectorAll('[data-carousel-slide]'));
+            const count = originalSlides.length;
+            if (!count) return;
+
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+            let index = 1;
+            let timer = null;
+
+            const cloneSlide = (slide) => {
+                const clone = slide.cloneNode(true);
+                clone.setAttribute('aria-hidden', 'true');
+                clone.querySelectorAll('a,button,[tabindex]').forEach((element) => element.setAttribute('tabindex', '-1'));
+                return clone;
+            };
+
+            if (count > 1) {
+                track.insertBefore(cloneSlide(originalSlides[count - 1]), originalSlides[0]);
+                track.appendChild(cloneSlide(originalSlides[0]));
+            }
+
+            const slides = Array.from(track.querySelectorAll('[data-carousel-slide]'));
+            const logicalIndex = (trackIndex) => ((trackIndex - 1) % count + count) % count;
+
+            const sizeSlidesToViewport = () => {
+                const availableWidth = viewport.clientWidth;
+                const gap = Number.parseFloat(getComputedStyle(track).columnGap) || 26;
+                const targetCardWidth = Math.min(420, Math.max(300, availableWidth * .32));
+                const visibleCount = Math.max(1, Math.min(count,
+                    Math.round((availableWidth + gap) / (targetCardWidth + gap))));
+                const slideWidth = (availableWidth - gap * (visibleCount - 1)) / visibleCount;
+                track.style.setProperty('--carousel-slide-width', `${slideWidth}px`);
+            };
+
+            const centerActiveSlide = (animate = true) => {
+                const activeSlide = slides[index];
+                if (!activeSlide) return;
+                track.style.transition = animate ? '' : 'none';
+                const viewportRect = viewport.getBoundingClientRect();
+                const slideRect = activeSlide.getBoundingClientRect();
+                const transform = getComputedStyle(track).transform;
+                const currentX = transform && transform !== 'none' ? new DOMMatrixReadOnly(transform).m41 : 0;
+                const offset = (viewportRect.left + viewportRect.width / 2) - (slideRect.left + slideRect.width / 2);
+                track.style.transform = `translate3d(${currentX + offset}px, 0, 0)`;
+
+                const activeLogicalIndex = logicalIndex(index);
+                slides.forEach((slide, slideIndex) => {
+                    const distance = Math.abs(slideIndex - index);
+                    const brightness = slideIndex === index ? 1 : Math.max(.7, 1 - distance * .12);
+                    slide.style.setProperty('--carousel-brightness', brightness.toFixed(2));
+                    slide.classList.toggle('is-active', slideIndex === index);
+                    slide.classList.toggle('is-neighbor', distance === 1);
+                    slide.classList.toggle('is-left-neighbor', slideIndex === index - 1);
+                    slide.classList.toggle('is-right-neighbor', slideIndex === index + 1);
+                    slide.classList.toggle('is-far', distance > 1);
+                });
+
+                if (status) status.textContent = `Showing featured property ${activeLogicalIndex + 1} of ${count}`;
+                if (!animate) {
+                    track.getBoundingClientRect();
+                    track.style.transition = '';
+                }
+            };
+
+            const stopTimer = () => {
+                if (timer) window.clearInterval(timer);
+                timer = null;
+            };
+
+            const shouldPause = () => document.hidden || reducedMotion.matches;
+            const updateTimer = () => {
+                stopTimer();
+                if (count > 1 && !shouldPause()) timer = window.setInterval(() => move(1), 4500);
+            };
+
+            const move = (direction) => {
+                if (count < 2) return;
+                index += direction;
+                centerActiveSlide(true);
+                updateTimer();
+            };
+
+            track.addEventListener('transitionend', (event) => {
+                if (event.target !== track || event.propertyName !== 'transform') return;
+                if (index === 0) {
+                    index = count;
+                    centerActiveSlide(false);
+                } else if (index === count + 1) {
+                    index = 1;
+                    centerActiveSlide(false);
+                }
+            });
+
+            previousButton?.addEventListener('click', () => move(-1));
+            nextButton?.addEventListener('click', () => move(1));
+            document.addEventListener('visibilitychange', updateTimer);
+            reducedMotion.addEventListener?.('change', updateTimer);
+            window.addEventListener('resize', () => {
+                sizeSlidesToViewport();
+                centerActiveSlide(false);
+            });
+
+            carousel.classList.add('is-ready');
+            sizeSlidesToViewport();
+            centerActiveSlide(false);
+            updateTimer();
+        })();
+    </script>
+}

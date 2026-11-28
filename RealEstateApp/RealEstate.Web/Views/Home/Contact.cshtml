@@ -1,0 +1,240 @@
+@{ ViewData["Title"] = "Contact Us"; }
+
+@section Styles {
+    <style>
+.contact-hero { position:relative; overflow:hidden; padding:clamp(48px,7vw,88px) 0; background:radial-gradient(ellipse at 0% 0%,rgba(202,237,225,.72),transparent 40%),linear-gradient(135deg,#f3f8f6 0%,#eaf3f0 100%); }
+        .contact-hero::before { position:absolute; top:-190px; right:28%; width:430px; height:430px; border:1px solid rgba(0,105,92,.08); border-radius:50%; box-shadow:0 0 0 35px rgba(0,105,92,.025),0 0 0 75px rgba(0,105,92,.018); content:""; pointer-events:none; }
+        .contact-hero .container { position:relative; z-index:1; }
+        .contact-hero-copy { max-width:670px; padding-right:clamp(10px,4vw,60px); }
+        .contact-hero-eyebrow { display:inline-flex; align-items:center; gap:9px; margin-bottom:19px; color:#087e70; font-size:.76rem; font-weight:800; letter-spacing:.13em; text-transform:uppercase; }
+        .contact-hero-eyebrow::before { width:24px; height:2px; border-radius:2px; background:#00a896; content:""; }
+        .contact-hero h1 { margin:0 0 17px; color:#15333b; font-size:clamp(2.55rem,5vw,4.35rem); font-weight:820; letter-spacing:-.055em; line-height:1.04; }
+        .contact-hero p { max-width:570px; margin:0; color:#657a7d; font-size:clamp(1rem,1.5vw,1.15rem); line-height:1.75; }
+        .contact-hero-actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:29px; }
+        .contact-hero-button { display:inline-flex; min-height:48px; align-items:center; justify-content:center; gap:9px; padding:0 19px; border:1px solid #00695c; border-radius:12px; background:#00695c; color:#fff; font-size:.9rem; font-weight:750; text-decoration:none; box-shadow:0 8px 20px rgba(0,105,92,.15); transition:transform .2s ease,background .2s ease,box-shadow .2s ease; }
+        .contact-hero-button:hover { transform:translateY(-2px); background:#004d40; color:#fff; box-shadow:0 12px 25px rgba(0,105,92,.2); }
+        .contact-hero-button.is-secondary { border-color:#d5e4df; background:rgba(255,255,255,.7); color:#23534c; box-shadow:none; }
+        .contact-hero-button.is-secondary:hover { border-color:#9bcfc2; background:#fff; color:#00695c; }
+        .contact-hero-visual { position:relative; min-height:365px; overflow:hidden; border:1px solid rgba(255,255,255,.82); border-radius:28px; background:#204c48; box-shadow:0 24px 55px rgba(18,57,51,.17); }
+        .contact-hero-visual::before { position:absolute; inset:0; background:linear-gradient(180deg,rgba(8,35,36,.02) 35%,rgba(8,35,36,.62) 100%); content:""; }
+        .contact-hero-visual img { width:100%; height:100%; min-height:365px; object-fit:cover; object-position:center; }
+        .contact-hero-image-caption { position:absolute; right:20px; bottom:20px; left:20px; display:flex; align-items:flex-end; justify-content:space-between; gap:14px; color:#fff; }
+        .contact-hero-image-caption strong { display:block; font-size:1.05rem; font-weight:750; }
+        .contact-hero-image-caption span { display:block; margin-top:3px; color:rgba(255,255,255,.82); font-size:.82rem; }
+        .contact-card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            border: 1px solid #e9ecef;
+            height: 100%;
+            transition: all 0.3s ease;
+        }
+        .contact-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0,105,92,0.12);
+        }
+        .contact-card .icon-box {
+            width: 60px;
+            height: 60px;
+            background: rgba(0,105,92,0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+        .contact-card .icon-box i {
+            font-size: 24px;
+            color: #00695c;
+        }
+        .contact-card h5 {
+            font-weight: 700;
+            color: #1a2a3a;
+        }
+        .contact-card p {
+            color: #6c757d;
+            font-size: 0.95rem;
+            margin-bottom: 0;
+        }
+        .contact-form {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            border: 1px solid #e9ecef;
+        }
+        .contact-form .form-control {
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            padding: 12px 16px;
+        }
+        .contact-form .form-control:focus {
+            border-color: #00695c;
+            box-shadow: 0 0 0 0.2rem rgba(0,105,92,0.1);
+        }
+        .contact-form .btn-submit {
+            background: #00695c;
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            border-radius: 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .contact-form .btn-submit:hover {
+            background: #004d40;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,105,92,0.3);
+        }
+        .map-container {
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid #e9ecef;
+        }
+        @@media (max-width: 768px) {
+            .contact-hero { padding:44px 0; }
+            .contact-hero-copy { padding-right:12px; }
+            .contact-hero-visual,.contact-hero-visual img { min-height:270px; }
+            .contact-hero-visual { margin-top:12px; border-radius:22px; }
+            .contact-form {
+                padding: 25px;
+            }
+        }
+    </style>
+}
+
+<section class="contact-hero">
+<div class="container px-4 px-lg-5">
+<div class="row align-items-center g-5">
+    <div class="col-lg-7">
+        <div class="contact-hero-copy">
+            <span class="contact-hero-eyebrow">Here when you need us</span>
+            <h1>Let’s talk about your next move.</h1>
+            <p>Whether you’re buying, selling, or exploring your options, our team is ready to help you take the next step with confidence.</p>
+            <div class="contact-hero-actions">
+                <a class="contact-hero-button" href="tel:+8801711123456"><i class="bi bi-telephone"></i> Call our team</a>
+                <a class="contact-hero-button is-secondary" href="mailto:info@southwindow.com"><i class="bi bi-envelope"></i> Email us</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="contact-hero-visual">
+            <img src="~/assets/office.jpg" alt="Modern buildings in the South Window property market" />
+                <div class="contact-hero-image-caption">
+                <div><strong>South Window</strong><span>Real estate, made more personal · Dhaka</span></div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+</section>
+<section id="contact-details" style="padding: 60px 0; background: #f8f9fa;">
+<div class="container">
+<div class="row g-4">
+<div class="col-md-4">
+<div class="contact-card text-center">
+<div class="icon-box mx-auto">
+<i class="bi bi-geo-alt"></i>
+</div>
+<h5>Visit Us</h5>
+<p>House #12, Road #5<br/>Dhanmondi, Dhaka-1205<br/>Bangladesh</p>
+</div>
+</div>
+<div class="col-md-4">
+<div class="contact-card text-center">
+<div class="icon-box mx-auto">
+<i class="bi bi-envelope"></i>
+</div>
+<h5>Email Us</h5>
+<p>info@@southwindow.com<br/>support@@southwindow.com</p>
+</div>
+</div>
+<div class="col-md-4">
+<div class="contact-card text-center">
+<div class="icon-box mx-auto">
+<i class="bi bi-telephone"></i>
+</div>
+<h5>Call Us</h5>
+<p>+880 1711 123 456<br/>+880 1711 789 012</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section style="padding: 60px 0; background: white;">
+<div class="container">
+<div class="row g-4">
+<div class="col-lg-6">
+<div class="contact-form">
+<h3 class="fw-bold mb-3" style="color: #1a2a3a;">Send Us a Message</h3>
+<p class="text-muted mb-4">Have questions? We're here to help!</p>
+<form>
+<div class="mb-3">
+<label class="form-label fw-semibold">Full Name</label>
+<input class="form-control" placeholder="Enter your full name" required="" type="text"/>
+</div>
+<div class="mb-3">
+<label class="form-label fw-semibold">Email Address</label>
+<input class="form-control" placeholder="Enter your email" required="" type="email"/>
+</div>
+<div class="mb-3">
+<label class="form-label fw-semibold">Phone Number</label>
+<input class="form-control" placeholder="Enter your phone number" type="tel"/>
+</div>
+<div class="mb-3">
+<label class="form-label fw-semibold">Subject</label>
+<input class="form-control" placeholder="Enter subject" type="text"/>
+</div>
+<div class="mb-3">
+<label class="form-label fw-semibold">Message</label>
+<textarea class="form-control" placeholder="Write your message here..." required="" rows="5"></textarea>
+</div>
+<button class="btn-submit w-100" type="submit">Send Message <i class="bi bi-arrow-right ms-2"></i></button>
+</form>
+</div>
+</div>
+<div class="col-lg-6">
+<div class="map-container">
+<iframe allowfullscreen="" height="450" loading="lazy" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d29223.858578497072!2d90.38287916571121!3d23.750385917106395!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3755b8b4f7f1b3b7%3A0x7a1f7e1b3b7b3b7b!2sDhanmondi%2C%20Dhaka!5e0!3m2!1sen!2sbd!4v1700000000000!5m2!1sen!2sbd" style="border:0;" width="100%">
+</iframe>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section style="background: #ffffff; padding: 60px 0; text-align: center; border-top: 2px solid #e9ecef; border-bottom: 2px solid #e9ecef;">
+<div class="container">
+<h2 style="color: #1a2a3a !important; font-weight: 800; font-size: 2.2rem;">Looking for a Property?</h2>
+<p style="color: #6c757d; font-size: 1.1rem; margin-bottom: 30px;">Let us help you find your dream home today.</p>
+<a href="/Properties/Index" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none';" onmouseover="this.style.transform='translateY(-3px)'; this.style.boxShadow='0 8px 30px rgba(0,105,92,0.3)';" style="background: #00695c; color: white; border: none; padding: 15px 40px; border-radius: 50px; font-weight: 700; text-decoration: none; display: inline-block; transition: all 0.3s ease;">
+                Browse Properties <i class="bi bi-arrow-right ms-2"></i>
+</a>
+</div>
+</section>
+@section Scripts {
+    <script>
+// Tab switching for Login/Register modal
+        document.getElementById('loginTab').addEventListener('click', function() {
+            document.getElementById('loginForm').style.display = 'block';
+            document.getElementById('registerForm').style.display = 'none';
+            this.classList.add('active');
+            this.style.background = '#006169';
+            this.style.color = 'white';
+            document.getElementById('registerTab').classList.remove('active');
+            document.getElementById('registerTab').style.background = 'transparent';
+            document.getElementById('registerTab').style.color = '#006169';
+        });
+        
+        document.getElementById('registerTab').addEventListener('click', function() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('registerForm').style.display = 'block';
+            this.classList.add('active');
+            this.style.background = '#006169';
+            this.style.color = 'white';
+            document.getElementById('loginTab').classList.remove('active');
+            document.getElementById('loginTab').style.background = 'transparent';
+            document.getElementById('loginTab').style.color = '#006169';
+        });
+    </script>
+}

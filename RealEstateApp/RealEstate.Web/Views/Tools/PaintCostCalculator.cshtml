@@ -1,0 +1,655 @@
+@{ ViewData["Title"] = "Paint Cost Calculator"; }
+
+@section Styles {
+    <style>
+* {
+            font-family: 'Inter', sans-serif;
+        }
+        body {
+            background: #f0f2f5;
+        }
+
+        .navbar-custom {
+            background: #ffffff !important;
+            padding: 0 !important;
+            min-height: 50px;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08) !important;
+            border-radius: 0 !important;
+            position: relative;
+            z-index: 1050 !important;
+            overflow: visible !important;
+        }
+        .navbar-custom .navbar-brand {
+            color: #004d40 !important;
+            font-size: 1.3rem !important;
+        }
+        .navbar-custom .navbar-brand img {
+            height: 34px !important;
+            width: auto !important;
+        }
+        .navbar-custom .navbar-nav .nav-link {
+            padding: 8px 22px !important;
+            font-size: 15px !important;
+            color: #004d40 !important;
+            border-radius: 30px !important;
+            transition: all 0.3s ease !important;
+            font-weight: 500 !important;
+            background: transparent !important;
+        }
+        .navbar-custom .navbar-nav .nav-link:hover {
+            background: rgba(0, 105, 92, 0.08) !important;
+            color: #004d40 !important;
+        }
+        .navbar-custom .navbar-nav .nav-link.active {
+            color: #00695c !important;
+            background: rgba(0, 105, 92, 0.08) !important;
+            font-weight: 600 !important;
+            box-shadow: none !important;
+        }
+
+        .top-gradient {
+            background: linear-gradient(90deg, #ffffff 0%, #ffffff 20%, #00695c 45%, #00695c 55%, #ffffff 80%, #ffffff 100%);
+            padding: 8px 0;
+        }
+        .top-gradient .date-text {
+            color: #ffffff;
+            font-weight: 500;
+            font-size: 15px;
+            text-shadow: 0 1px 4px rgba(0,0,0,0.3);
+        }
+
+        .nav-icons {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+            overflow: visible !important;
+        }
+        .nav-icons .notification-btn {
+            position: relative;
+            width: 38px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #1a2a3a;
+            font-size: 1.1rem;
+        }
+        .nav-icons .notification-btn:hover {
+            background: #e9ecef;
+        }
+        .nav-icons .notification-btn .badge-dot {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 8px;
+            height: 8px;
+            background: #dc3545;
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+        .nav-icons .profile-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 4px 12px 4px 4px;
+            border-radius: 30px;
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: #1a2a3a;
+        }
+        .nav-icons .profile-btn:hover {
+            background: #e9ecef;
+        }
+        .nav-icons .profile-btn .avatar-sm {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #00695c;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.75rem;
+        }
+        .nav-icons .profile-btn span {
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .profile-dropdown-menu {
+            position: absolute !important;
+            top: calc(100% + 8px) !important;
+            right: 0 !important;
+            left: auto !important;
+            background: white !important;
+            border-radius: 16px !important;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15) !important;
+            border: 1px solid #e9ecef !important;
+            min-width: 240px !important;
+            padding: 8px 0 !important;
+            display: none !important;
+            z-index: 9999 !important;
+        }
+        .profile-dropdown-menu.show {
+            display: block !important;
+        }
+        .profile-dropdown-menu .dropdown-header {
+            padding: 12px 20px 16px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        .profile-dropdown-menu .dropdown-header .user-name {
+            font-weight: 700;
+            color: #1a2a3a;
+            font-size: 0.95rem;
+        }
+        .profile-dropdown-menu .dropdown-header .user-email {
+            color: #6c757d;
+            font-size: 0.8rem;
+        }
+        .profile-dropdown-menu .dropdown-header .user-role {
+            font-size: 0.7rem;
+            color: #00695c;
+            font-weight: 600;
+        }
+        .profile-dropdown-menu .dropdown-item {
+            padding: 10px 20px;
+            color: #6c757d;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .profile-dropdown-menu .dropdown-item:hover {
+            background: rgba(0,105,92,0.06);
+            color: #00695c;
+        }
+        .profile-dropdown-menu .dropdown-item i {
+            font-size: 1rem;
+            width: 20px;
+        }
+        .profile-dropdown-menu .dropdown-divider {
+            height: 1px;
+            background: #e9ecef;
+            margin: 6px 0;
+        }
+        .profile-dropdown-menu .dropdown-item.danger {
+            color: #dc3545;
+        }
+        .profile-dropdown-menu .dropdown-item.danger:hover {
+            background: #fce4ec;
+            color: #c62828;
+        }
+
+        .page-header {
+            background: white;
+            padding: 24px 30px;
+            border-bottom: 1px solid #e9ecef;
+            margin-top: 20px;
+        }
+        .page-header h4 {
+            font-weight: 800;
+            color: #1a2a3a;
+            margin-bottom: 4px;
+        }
+        .page-header p {
+            color: #6c757d;
+            margin-bottom: 0;
+            font-size: 0.95rem;
+        }
+
+        .badge-result {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            background: #f8f9fa;
+            color: #6c757d;
+            border: 1px solid #e9ecef;
+        }
+
+        .calculator-card {
+            background: white;
+            border-radius: 20px;
+            border: 1px solid #e9ecef;
+            padding: 30px;
+            box-shadow: 0 4px 25px rgba(0,0,0,0.05);
+        }
+        .calculator-card .form-label {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #1a2a3a;
+        }
+        .calculator-card .form-control,
+        .calculator-card .form-select {
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            padding: 10px 14px;
+        }
+        .calculator-card .form-control:focus,
+        .calculator-card .form-select:focus {
+            border-color: #00695c;
+            box-shadow: 0 0 0 0.2rem rgba(0,105,92,0.1);
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #00695c, #004d40);
+            border-radius: 16px;
+            padding: 24px;
+            color: white;
+        }
+        .result-card .result-amount {
+            font-size: 2.2rem;
+            font-weight: 800;
+        }
+        .result-card .result-label {
+            opacity: 0.8;
+            font-size: 0.85rem;
+        }
+        .result-card .result-detail {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+        .result-card .result-detail:last-child {
+            border-bottom: none;
+        }
+        .result-card .result-detail .label {
+            opacity: 0.7;
+            font-size: 0.8rem;
+        }
+        .result-card .result-detail .value {
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .brand-card {
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 12px 16px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-align: center;
+        }
+        .brand-card:hover {
+            border-color: #00695c;
+        }
+        .brand-card.active {
+            border-color: #00695c;
+            background: rgba(0,105,92,0.06);
+        }
+        .brand-card .brand-name {
+            font-weight: 700;
+            color: #1a2a3a;
+            font-size: 0.9rem;
+        }
+        .brand-card .brand-price {
+            color: #00695c;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        .info-tooltip {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #e9ecef;
+            color: #6c757d;
+            font-size: 0.7rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            margin-left: 6px;
+        }
+        .info-tooltip:hover {
+            background: #00695c;
+            color: white;
+        }
+
+        @@media (max-width: 768px) {
+            .result-card .result-amount {
+                font-size: 1.6rem;
+            }
+            .calculator-card {
+                padding: 20px;
+            }
+            .page-header {
+                padding: 16px 20px;
+            }
+        }
+        @@media (max-width: 576px) {
+            .nav-icons .profile-btn span {
+                display: none;
+            }
+            .nav-icons .profile-btn {
+                padding: 4px 6px;
+            }
+        }
+    </style>
+}
+<div class="page-header">
+<div class="d-flex justify-content-between align-items-center flex-wrap">
+<div>
+<h4><i class="bi bi-palette" style="color: #00695c;"></i> Paint Cost Calculator</h4>
+<p>Estimate interior/exterior paint cost for your home</p>
+</div>
+<span class="badge-result"><kbd>F24</kbd> Paint Calc</span>
+</div>
+</div>
+<section style="padding: 30px 20px;">
+<div class="container">
+<div class="row g-4">
+<!-- ===== LEFT: FORM ===== -->
+<div class="col-lg-7">
+<div class="calculator-card">
+<h5 class="fw-bold mb-3"><i class="bi bi-house" style="color: #00695c;"></i> Room Details</h5>
+<div class="row g-3">
+<div class="col-md-6">
+<label class="form-label">Room Type</label>
+<select class="form-select" id="roomType">
+<option value="bedroom">Bedroom</option>
+<option value="living">Living Room</option>
+<option value="kitchen">Kitchen</option>
+<option value="bathroom">Bathroom</option>
+<option value="hall">Hall</option>
+<option value="custom">Custom</option>
+</select>
+</div>
+<div class="col-md-6">
+<label class="form-label">Number of Rooms</label>
+<select class="form-select" id="roomCount">
+<option value="1">1 Room</option>
+<option value="2">2 Rooms</option>
+<option selected="" value="3">3 Rooms</option>
+<option value="4">4 Rooms</option>
+<option value="5">5 Rooms</option>
+<option value="6">6+ Rooms</option>
+</select>
+</div>
+<div class="col-md-4">
+<label class="form-label">Wall Length (ft)</label>
+<input class="form-control" id="wallLength" placeholder="e.g. 12" type="number" value="12"/>
+</div>
+<div class="col-md-4">
+<label class="form-label">Wall Height (ft)</label>
+<input class="form-control" id="wallHeight" placeholder="e.g. 10" type="number" value="10"/>
+</div>
+<div class="col-md-4">
+<label class="form-label">Wall Width (ft)</label>
+<input class="form-control" id="wallWidth" placeholder="e.g. 14" type="number" value="14"/>
+</div>
+<div class="col-md-6">
+<label class="form-label">Number of Coats</label>
+<select class="form-select" id="coatCount">
+<option value="1">1 Coat</option>
+<option selected="" value="2">2 Coats</option>
+<option value="3">3 Coats</option>
+</select>
+</div>
+<div class="col-md-6">
+<label class="form-label">Surface Type</label>
+<select class="form-select" id="surfaceType">
+<option value="smooth">Smooth Surface</option>
+<option value="textured">Textured Surface</option>
+<option value="rough">Rough Surface</option>
+</select>
+</div>
+</div>
+</div>
+<!-- ===== PAINT BRANDS ===== -->
+<div class="calculator-card mt-4">
+<h5 class="fw-bold mb-3"><i class="bi bi-tag" style="color: #00695c;"></i> Select Paint Brand</h5>
+<div class="row g-2">
+<div class="col-4">
+<div class="brand-card active" data-price="450" onclick="selectBrand(this, 450)">
+<div class="brand-name">Asian Paints</div>
+<div class="brand-price">BDT 450/L</div>
+</div>
+</div>
+<div class="col-4">
+<div class="brand-card" data-price="380" onclick="selectBrand(this, 380)">
+<div class="brand-name">Berger</div>
+<div class="brand-price">BDT 380/L</div>
+</div>
+</div>
+<div class="col-4">
+<div class="brand-card" data-price="520" onclick="selectBrand(this, 520)">
+<div class="brand-name">Dulux</div>
+<div class="brand-price">BDT 520/L</div>
+</div>
+</div>
+<div class="col-4">
+<div class="brand-card" data-price="320" onclick="selectBrand(this, 320)">
+<div class="brand-name">Roxy</div>
+<div class="brand-price">BDT 320/L</div>
+</div>
+</div>
+<div class="col-4">
+<div class="brand-card" data-price="280" onclick="selectBrand(this, 280)">
+<div class="brand-name">Elite</div>
+<div class="brand-price">BDT 280/L</div>
+</div>
+</div>
+<div class="col-4">
+<div class="brand-card" data-price="600" onclick="selectBrand(this, 600)">
+<div class="brand-name">Premium</div>
+<div class="brand-price">BDT 600/L</div>
+</div>
+</div>
+</div>
+<div class="mt-3">
+<label class="form-label">Custom Paint Price (BDT/L)</label>
+<input class="form-control" id="customPrice" placeholder="Enter custom price per litre" type="number" value=""/>
+</div>
+<div class="mt-3">
+<button class="btn btn-primary rounded-pill px-5 py-2 w-100" onclick="calculatePaintCost()" style="background: #00695c; border: none; font-weight: 600;">
+<i class="bi bi-calculator"></i> Calculate Paint Cost
+                            </button>
+</div>
+</div>
+</div>
+<!-- ===== RIGHT: RESULT ===== -->
+<div class="col-lg-5">
+<div class="calculator-card" id="resultSection">
+<h5 class="fw-bold mb-3"><i class="bi bi-graph-up" style="color: #00695c;"></i> Paint Cost Estimate</h5>
+<div class="result-card">
+<div class="result-label">Total Paint Cost</div>
+<div class="result-amount" id="totalCost">BDT 18,450</div>
+<div style="margin-top: 16px;">
+<div class="result-detail">
+<span class="label">Total Area</span>
+<span class="value" id="totalArea">520 sqft</span>
+</div>
+<div class="result-detail">
+<span class="label">Paint Required</span>
+<span class="value" id="paintRequired">41 Litres</span>
+</div>
+<div class="result-detail">
+<span class="label">Price per Litre</span>
+<span class="value" id="pricePerLitre">BDT 450</span>
+</div>
+<div class="result-detail">
+<span class="label">Number of Coats</span>
+<span class="value" id="resultCoats">2 Coats</span>
+</div>
+<div class="result-detail" style="border-bottom: none;">
+<span class="label">Rooms</span>
+<span class="value" id="resultRooms">3 Rooms</span>
+</div>
+</div>
+</div>
+<div class="mt-3 p-3" style="background: #f8f9fa; border-radius: 12px; border-left: 4px solid #00695c;">
+<p style="font-size: 0.8rem; color: #6c757d; margin-bottom: 0;">
+<i class="bi bi-info-circle" style="color: #00695c;"></i>
+                                Estimate based on standard coverage of 12-15 sqft per litre per coat. 
+                                Actual cost may vary based on surface condition and labor charges.
+                            </p>
+</div>
+</div>
+</div>
+<!-- ===== PAINT COVERAGE GUIDE ===== -->
+<div class="col-12">
+<div class="calculator-card">
+<h6 class="fw-bold mb-3"><i class="bi bi-info-circle" style="color: #00695c;"></i> Paint Coverage Guide</h6>
+<div class="row g-3">
+<div class="col-md-3 col-6">
+<div style="background: #f8f9fa; border-radius: 12px; padding: 12px; text-align: center;">
+<span style="font-size: 1.5rem; font-weight: 700; color: #00695c;">12-15</span>
+<p style="font-size: 0.75rem; color: #6c757d; margin-bottom: 0;">sqft per litre</p>
+</div>
+</div>
+<div class="col-md-3 col-6">
+<div style="background: #f8f9fa; border-radius: 12px; padding: 12px; text-align: center;">
+<span style="font-size: 1.5rem; font-weight: 700; color: #00695c;">2</span>
+<p style="font-size: 0.75rem; color: #6c757d; margin-bottom: 0;">Recommended Coats</p>
+</div>
+</div>
+<div class="col-md-3 col-6">
+<div style="background: #f8f9fa; border-radius: 12px; padding: 12px; text-align: center;">
+<span style="font-size: 1.5rem; font-weight: 700; color: #00695c;">3-4</span>
+<p style="font-size: 0.75rem; color: #6c757d; margin-bottom: 0;">Hours Drying Time</p>
+</div>
+</div>
+<div class="col-md-3 col-6">
+<div style="background: #f8f9fa; border-radius: 12px; padding: 12px; text-align: center;">
+<span style="font-size: 1.5rem; font-weight: 700; color: #00695c;">5-7</span>
+<p style="font-size: 0.75rem; color: #6c757d; margin-bottom: 0;">Years Durability</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+@section Scripts {
+    <script>
+// ===== PROFILE DROPDOWN =====
+        document.addEventListener('DOMContentLoaded', function() {
+            const profileBtn = document.getElementById('profileBtn');
+            const profileDropdown = document.getElementById('profileDropdown');
+            if (profileBtn && profileDropdown) {
+                profileBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    profileDropdown.classList.toggle('show');
+                });
+                document.addEventListener('click', function(e) {
+                    if (!profileBtn.contains(e.target) && !profileDropdown.contains(e.target)) {
+                        profileDropdown.classList.remove('show');
+                    }
+                });
+            }
+        });
+
+        // ===== BRAND SELECTOR =====
+        let selectedPrice = 450;
+
+        function selectBrand(element, price) {
+            document.querySelectorAll('.brand-card').forEach(el => el.classList.remove('active'));
+            element.classList.add('active');
+            selectedPrice = price;
+            document.getElementById('customPrice').value = '';
+            calculatePaintCost();
+        }
+
+        // ===== PAINT CALCULATOR =====
+        function calculatePaintCost() {
+            const roomCount = parseInt(document.getElementById('roomCount').value) || 1;
+            const wallLength = parseFloat(document.getElementById('wallLength').value) || 0;
+            const wallHeight = parseFloat(document.getElementById('wallHeight').value) || 0;
+            const wallWidth = parseFloat(document.getElementById('wallWidth').value) || 0;
+            const coats = parseInt(document.getElementById('coatCount').value) || 1;
+            const surfaceType = document.getElementById('surfaceType').value;
+
+            // Custom price override
+            const customPrice = parseFloat(document.getElementById('customPrice').value);
+            let pricePerLitre = customPrice || selectedPrice;
+
+            // Surface type adjustment
+            let coverageFactor = 1;
+            if (surfaceType === 'textured') coverageFactor = 0.85;
+            else if (surfaceType === 'rough') coverageFactor = 0.75;
+
+            // Calculate wall area (2 walls: length x height + width x height) x 2 for both sides
+            const wallArea = ((wallLength * wallHeight) + (wallWidth * wallHeight)) * 2;
+            const totalArea = wallArea * roomCount;
+            const coveragePerLitre = 14 * coverageFactor; // sqft per litre
+            const paintRequired = (totalArea / coveragePerLitre) * coats;
+
+            // Add 10% wastage
+            const totalPaint = paintRequired * 1.1;
+            const totalCost = totalPaint * pricePerLitre;
+
+            // Update results
+            document.getElementById('totalCost').textContent = 'BDT ' + Math.round(totalCost).toLocaleString();
+            document.getElementById('totalArea').textContent = Math.round(totalArea).toLocaleString() + ' sqft';
+            document.getElementById('paintRequired').textContent = Math.round(totalPaint) + ' Litres';
+            document.getElementById('pricePerLitre').textContent = 'BDT ' + Math.round(pricePerLitre).toLocaleString();
+            document.getElementById('resultCoats').textContent = coats + ' Coats';
+            document.getElementById('resultRooms').textContent = roomCount + ' Rooms';
+
+            // Animate result
+            const resultCard = document.querySelector('.result-card');
+            resultCard.style.transition = 'all 0.3s ease';
+            resultCard.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                resultCard.style.transform = 'scale(1)';
+            }, 200);
+        }
+
+        // ===== CUSTOM PRICE CHANGE =====
+        document.getElementById('customPrice').addEventListener('input', function() {
+            if (this.value) {
+                document.querySelectorAll('.brand-card').forEach(el => el.classList.remove('active'));
+                calculatePaintCost();
+            }
+        });
+
+        
+
+        // ===== AUTO-HIGHLIGHT NAVBAR =====
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentPage = window.location.pathname.split('/').pop() || '/Home/Index';
+            const navLinks = document.querySelectorAll('.navbar .nav-link');
+            navLinks.forEach(link => {
+                const href = link.getAttribute('href');
+                if (href === currentPage) {
+                    link.classList.add('active');
+                } else {
+                    link.classList.remove('active');
+                }
+            });
+
+            // F24 Shortcut
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'F24') {
+                    e.preventDefault();
+                    document.querySelector('.calculator-card').scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+
+        // ===== INITIAL CALCULATION =====
+        calculatePaintCost();
+    </script>
+}

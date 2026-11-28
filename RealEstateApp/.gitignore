@@ -1,0 +1,20 @@
+## .NET / Visual Studio
+bin/
+obj/
+.build/
+.vs/
+*.user
+*.suo
+*.cache
+TestResults/
+
+## Secrets & Local Configuration
+**/appsettings.Development.json
+**/appsettings.Local.json
+secrets.json
+
+## Uploaded user files
+RealEstate.API/wwwroot/uploads/*
+!RealEstate.API/wwwroot/uploads/.gitkeep
+
+# Local build output

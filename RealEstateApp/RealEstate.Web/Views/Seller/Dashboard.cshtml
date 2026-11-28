@@ -1,0 +1,60 @@
+@model RealEstate.Web.ViewModels.SellerDashboardViewModel
+@{
+    ViewData["Title"] = "Seller Dashboard";
+    var statuses = Model.ChartListings.GroupBy(item => string.IsNullOrWhiteSpace(item.Status) ? "Other" : item.Status)
+        .Select(group => new { Name = group.Key, Count = group.Count() }).OrderByDescending(item => item.Count).ToList();
+    var total = Math.Max(1, statuses.Sum(item => item.Count));
+    var palette = new[] { "#00796b", "#36b59f", "#f0a443", "#7387a1", "#c6d5d1" };
+    var offset = 0d;
+    var segments = new List<string>();
+    for (var i = 0; i < statuses.Count; i++) { var end = offset + statuses[i].Count * 100d / total; segments.Add($"{palette[i % palette.Length]} {offset:F2}% {end:F2}%"); offset = end; }
+    var donut = segments.Count == 0 ? "#e7efed 0% 100%" : string.Join(",", segments);
+    var topListings = Model.ChartListings.OrderByDescending(item => item.ViewsCount).Take(5).ToList();
+    var maxViews = Math.Max(1, topListings.Select(item => item.ViewsCount).DefaultIfEmpty().Max());
+}
+@section Styles {
+<style>
+    .seller-dashboard{max-width:1440px;margin:0 auto;padding:42px 28px 64px;color:#163b35}.seller-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:26px}.seller-eyebrow{font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:#008c7a}.seller-head h1{font-size:clamp(1.8rem,3vw,2.45rem);font-weight:800;letter-spacing:-.04em;margin:.45rem 0}.seller-head p{color:#71827e;margin:0}.seller-action{border:0;border-radius:12px;background:#00796b;color:white;font-weight:700;padding:12px 18px;text-decoration:none;box-shadow:0 8px 20px #00796b24}.seller-action:hover{background:#00685c;color:white}.seller-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:22px}.seller-kpi,.seller-chart,.seller-listings{background:#fff;border:1px solid #e1ebe8;border-radius:20px;box-shadow:0 12px 32px rgba(18,55,48,.05)}.seller-kpi{position:relative;min-height:142px;padding:20px;overflow:hidden;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}.seller-kpi:before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#008b79,#85d8c3)}.seller-kpi:hover{transform:translateY(-3px);border-color:#b9ded5;box-shadow:0 16px 34px rgba(18,55,48,.09)}.seller-kpi-label{font-size:.82rem;color:#73847f}.seller-kpi strong{display:block;font-size:1.9rem;letter-spacing:-.045em;margin-top:12px;color:#163b35}.seller-kpi-icon{width:42px;height:42px;display:grid;place-items:center;background:linear-gradient(145deg,#e8f7f3,#d9f0e9);color:#00796b;border:1px solid #d6ede6;border-radius:14px;float:right;font-size:1.1rem}.seller-charts{display:grid;grid-template-columns:1.05fr 1fr;gap:18px;margin-bottom:22px}.seller-chart{padding:24px}.seller-chart h2,.seller-listings h2{font-size:1.05rem;font-weight:800;margin:0}.seller-chart p{font-size:.84rem;color:#7b8985;margin:.35rem 0 1.3rem}.seller-donut-layout{display:flex;align-items:center;gap:26px;min-height:190px}.seller-donut{width:164px;height:164px;flex:0 0 164px;border-radius:50%;background:conic-gradient(@Html.Raw(donut));position:relative;display:grid;place-items:center}.seller-donut:after{content:"";position:absolute;inset:18px;border-radius:50%;background:white}.seller-donut-center{position:relative;z-index:1;text-align:center}.seller-donut-center strong{display:block;font-size:1.65rem}.seller-donut-center span{font-size:.72rem;color:#778680}.seller-legend{display:grid;gap:11px;width:100%}.seller-legend-row,.seller-bar-label{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#596c66;font-size:.83rem}.seller-legend-row strong,.seller-bar-label strong{color:#173d36}.seller-legend-label{display:flex;align-items:center;gap:9px}.seller-dot{width:9px;height:9px;border-radius:50%;background:var(--dot)}.seller-bars{display:grid;gap:17px}.seller-track{height:9px;background:#edf3f1;border-radius:20px;overflow:hidden;margin-top:7px}.seller-fill{height:100%;width:var(--bar);border-radius:inherit;background:linear-gradient(90deg,#00796b,#58c9b1)}.seller-listings{padding:22px 24px}.seller-listings-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}.seller-listings-head a{font-weight:700;color:#00796b;text-decoration:none}.seller-table{width:100%;border-collapse:collapse}.seller-table th{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:#87938f;font-weight:800;padding:10px 12px;border-bottom:1px solid #edf1ef;text-align:left}.seller-table td{padding:14px 12px;border-bottom:1px solid #f0f3f2;color:#425650;font-size:.87rem}.seller-table tr:last-child td{border-bottom:0}.seller-status{display:inline-flex;padding:5px 10px;border-radius:30px;background:#e8f5f0;color:#00796b;font-weight:700;font-size:.72rem}.seller-empty{color:#7b8985;padding:20px 10px;text-align:center}
+    .seller-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 22px}.seller-shortcut{display:flex;align-items:center;gap:12px;padding:15px 16px;border:1px solid #e1ebe8;border-radius:15px;background:#fff;color:#173d36;text-decoration:none;box-shadow:0 8px 22px rgba(18,55,48,.035);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}.seller-shortcut:hover{transform:translateY(-2px);border-color:#a8d8ce;box-shadow:0 12px 26px rgba(18,55,48,.08);color:#00796b}.seller-shortcut i{width:38px;height:38px;display:grid;place-items:center;flex:0 0 38px;border-radius:12px;background:#e6f4f0;color:#00796b;font-size:1.1rem}.seller-shortcut strong{display:block;font-size:.85rem}.seller-shortcut span{display:block;margin-top:2px;color:#7b8985;font-size:.73rem}
+    @@media(max-width:900px){.seller-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.seller-charts{grid-template-columns:1fr}.seller-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @@media(max-width:600px){.seller-dashboard{padding:28px 16px 46px}.seller-head{align-items:flex-start;flex-direction:column}.seller-kpi{padding:16px}.seller-kpi strong{font-size:1.45rem}.seller-chart{padding:18px}.seller-donut-layout{gap:15px}.seller-donut{width:125px;height:125px;flex-basis:125px}.seller-donut:after{inset:14px}.seller-listings{padding:18px 14px;overflow-x:auto}.seller-table{min-width:640px}.seller-shortcuts{gap:9px}.seller-shortcut{align-items:flex-start;padding:12px}.seller-shortcut i{width:34px;height:34px;flex-basis:34px}}
+</style>
+}
+<div class="seller-dashboard">
+    <header class="seller-head">
+        <div><div class="seller-eyebrow">Seller workspace</div><h1>Your property portfolio</h1><p>Track listing performance, interest, and upcoming buyer activity.</p></div>
+        <a class="seller-action" asp-controller="Seller" asp-action="CreateListing" asp-route-portalNav="seller"><i class="bi bi-plus-lg me-2"></i>Add a property</a>
+    </header>
+    <section class="seller-kpis" aria-label="Seller summary">
+        <article class="seller-kpi"><span class="seller-kpi-icon"><i class="bi bi-house-fill"></i></span><span class="seller-kpi-label">Your listings</span><strong>@Model.TotalListings.ToString("N0")</strong></article>
+        <article class="seller-kpi"><span class="seller-kpi-icon"><i class="bi bi-eye"></i></span><span class="seller-kpi-label">Property views</span><strong>@Model.TotalViews.ToString("N0")</strong></article>
+        <article class="seller-kpi"><span class="seller-kpi-icon"><i class="bi bi-chat-dots"></i></span><span class="seller-kpi-label">Inquiries</span><strong>@Model.InquiryCount.ToString("N0")</strong></article>
+        <article class="seller-kpi"><span class="seller-kpi-icon"><i class="bi bi-calendar2-check"></i></span><span class="seller-kpi-label">Pending bookings</span><strong>@Model.PendingBookings.ToString("N0")</strong></article>
+    </section>
+    <section class="seller-charts" aria-label="Seller analytics">
+        <article class="seller-chart"><h2>Listing status</h2><p>Distribution across your current portfolio.</p><div class="seller-donut-layout">
+            <div class="seller-donut" role="img" aria-label="Listing status breakdown"><div class="seller-donut-center"><strong>@Model.ChartListings.Count</strong><span>total listings</span></div></div>
+            <div class="seller-legend">
+                @if (statuses.Count == 0) { <span class="seller-empty">Add your first listing to see its status here.</span> }
+                @for (var i = 0; i < statuses.Count; i++) { <div class="seller-legend-row"><span class="seller-legend-label"><i class="seller-dot" style="--dot:@palette[i % palette.Length]"></i>@statuses[i].Name</span><strong>@statuses[i].Count</strong></div> }
+            </div>
+        </div></article>
+        <article class="seller-chart"><h2>Most viewed properties</h2><p>Views recorded for your top listings.</p><div class="seller-bars">
+            @if (topListings.Count == 0) { <div class="seller-empty">Listing views will appear when properties are available.</div> }
+            @foreach (var listing in topListings) { <div><div class="seller-bar-label"><span class="text-truncate" style="max-width:78%">@listing.Title</span><strong>@listing.ViewsCount.ToString("N0")</strong></div><div class="seller-track"><div class="seller-fill" style="--bar:@(listing.ViewsCount * 100d / maxViews)%"></div></div></div> }
+        </div></article>
+    </section>
+    <nav class="seller-shortcuts" aria-label="Seller workspace shortcuts">
+        <a class="seller-shortcut" asp-controller="Seller" asp-action="Listings" asp-route-portalNav="seller"><i class="bi bi-house-fill"></i><div><strong>Manage listings</strong><span>Edit and review your homes</span></div></a>
+        <a class="seller-shortcut" asp-controller="Seller" asp-action="VisitBookings" asp-route-portalNav="seller"><i class="bi bi-calendar2-check"></i><div><strong>Visit bookings</strong><span>Respond to viewing requests</span></div></a>
+        <a class="seller-shortcut" asp-controller="Seller" asp-action="Leads" asp-route-portalNav="seller"><i class="bi bi-chat-left-text"></i><div><strong>Buyer inquiries</strong><span>Follow up with interested buyers</span></div></a>
+        <a class="seller-shortcut" asp-controller="Seller" asp-action="Profile" asp-route-portalNav="seller"><i class="bi bi-person-gear"></i><div><strong>Seller profile</strong><span>Keep your contact details current</span></div></a>
+    </nav>
+    <section class="seller-listings">
+        <div class="seller-listings-head"><h2>Recent listings</h2><a asp-controller="Seller" asp-action="Listings" asp-route-portalNav="seller">Manage listings <i class="bi bi-arrow-right ms-1"></i></a></div>
+        @if (Model.RecentListings.Count == 0) { <div class="seller-empty">You haven’t added a property yet. Create a listing to start reaching buyers.</div> }
+        else { <table class="seller-table"><thead><tr><th>Property</th><th>Area</th><th>Price</th><th>Status</th><th>Views</th></tr></thead><tbody>
+            @foreach (var listing in Model.RecentListings) { <tr><td class="fw-semibold">@listing.Title</td><td>@listing.Area</td><td>৳ @listing.Price.ToString("N0")</td><td><span class="seller-status">@listing.Status</span></td><td>@listing.ViewsCount.ToString("N0")</td></tr> }
+        </tbody></table> }
+    </section>
+</div>

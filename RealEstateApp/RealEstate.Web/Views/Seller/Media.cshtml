@@ -1,0 +1,97 @@
+@model RealEstate.Web.ViewModels.SellerMediaUploadViewModel
+@inject IConfiguration Configuration
+@{
+    ViewData["Title"] = "Property Media";
+    var apiBase = (Configuration["ApiSettings:BaseUrl"] ?? "http://localhost:5275/").TrimEnd('/');
+    string AssetUrl(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path)) return string.Empty;
+        if (path.StartsWith("http", StringComparison.OrdinalIgnoreCase)) return path;
+        var localPath = path.StartsWith('/') ? path : "/" + path;
+        return localPath.StartsWith("/assets/", StringComparison.OrdinalIgnoreCase) ? localPath : apiBase + localPath;
+    }
+}
+@section Styles {
+<style>
+.seller-media-page{max-width:1500px;margin:0 auto;padding:34px 30px 60px;color:#173b36}.seller-media-head{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:24px}.seller-media-head .eyebrow{font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:#008b79}.seller-media-page .seller-media-head h1{font-size:clamp(1.8rem,3vw,2.4rem)!important;font-weight:800;letter-spacing:-.04em;margin:.4rem 0}.seller-media-head p{margin:0;color:#6f817c}.seller-media-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(340px,.85fr);gap:20px;align-items:start}.seller-media-card{background:#fff;border:1px solid #e2ebe8;border-radius:20px;box-shadow:0 12px 34px rgba(19,57,49,.055);overflow:hidden}.seller-media-card-head{padding:21px 24px;border-bottom:1px solid #edf2f0}.seller-media-page .seller-media-card-head h2{font-size:1.08rem!important;font-weight:800;margin:0}.seller-media-card-head p{font-size:.82rem;color:#7a8b86;margin:5px 0 0}.seller-media-form{padding:24px}.seller-media-form .form-label{font-size:.82rem;font-weight:750;color:#435a55;margin-bottom:7px}.seller-media-form .form-select,.seller-media-form .form-control{border-color:#dbe7e3;border-radius:11px;padding:11px 13px;min-height:48px}.seller-media-form .form-select:focus,.seller-media-form .form-control:focus{border-color:#38a695;box-shadow:0 0 0 .2rem #008b791a}.seller-media-form .form-text{color:#7b8985}.seller-media-submit{border:0;border-radius:11px;padding:12px 18px;background:linear-gradient(135deg,#008b79,#00695c);color:#fff;font-weight:750;box-shadow:0 8px 20px #00695c24}.seller-media-submit:hover{background:#005d52;color:#fff}.seller-validation{margin-bottom:18px}.seller-validation:empty{display:none}.seller-validation.validation-summary-errors{padding:12px 15px;color:#8b3040;background:#fff5f5;border:1px solid #f0d7da;border-radius:11px;font-size:.86rem}.seller-validation ul{margin:0;padding-left:18px}.seller-uploaded{padding:12px 18px 18px;display:grid;gap:11px}.seller-property-card{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;padding:12px;border:1px solid #e8efec;border-radius:15px;background:#fff;transition:border-color .18s,box-shadow .18s}.seller-property-card:hover{border-color:#b6ded4;box-shadow:0 8px 20px rgba(21,68,58,.07)}.seller-property-thumb{width:92px;height:84px;object-fit:cover;border-radius:11px;background:#edf4f1}.seller-property-fallback{display:grid;place-items:center;color:#008b79;font-size:1.6rem}.seller-property-title{font-size:.9rem;font-weight:800;line-height:1.3;color:#183c36;margin:2px 0 4px}.seller-property-meta{font-size:.76rem;color:#7c8b87}.seller-asset-status{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.seller-asset-pill{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border-radius:999px;background:#f2f7f5;color:#75847f;font-size:.7rem;font-weight:700;text-decoration:none}.seller-asset-pill.ready{background:#e9f7f2;color:#00796b}.seller-asset-pill:hover{color:#005f54;background:#dff3ed}.seller-empty-state{padding:34px 20px;text-align:center;color:#71827d}.seller-empty-state i{display:block;font-size:2rem;color:#8bbfb4;margin-bottom:10px}
+@@media(max-width:900px){.seller-media-grid{grid-template-columns:1fr}.seller-uploaded{max-height:none}}
+@@media(max-width:600px){.seller-media-page{padding:26px 15px 40px}.seller-media-head{align-items:flex-start;flex-direction:column}.seller-media-form{padding:18px}.seller-media-card-head{padding:18px}.seller-uploaded{padding:10px}.seller-property-card{grid-template-columns:72px minmax(0,1fr);gap:10px;padding:9px}.seller-property-thumb{width:72px;height:74px}}
+</style>
+}
+<main class="seller-media-page">
+    <header class="seller-media-head"><div><div class="eyebrow">Seller workspace · Listing assets</div><h1>Property media</h1><p>Add clear photos, brochures, and virtual tours to help buyers explore your listings.</p></div><a class="btn btn-outline-success rounded-pill px-3" asp-action="Listings" asp-route-portalNav="seller"><i class="bi bi-house-fill me-1"></i>My listings</a></header>
+    @if (TempData["SellerSuccess"] is string success) { <div class="alert alert-success rounded-3">@success</div> }
+    @if (TempData["SellerError"] is string error) { <div class="alert alert-danger rounded-3">@error</div> }
+    @if (Model.Listings.Count == 0)
+    {
+        <div class="seller-media-card seller-empty-state"><i class="bi bi-images"></i><strong>No properties to update yet</strong><div class="mt-2">Create your first listing before adding its photos or brochure.</div><a class="btn btn-success rounded-pill mt-3 px-4" asp-action="CreateListing" asp-route-portalNav="seller">Add a property</a></div>
+    }
+    else
+    {
+        <div class="seller-media-grid">
+            <section class="seller-media-card">
+                <div class="seller-media-card-head"><h2>Upload listing assets</h2><p>Select one of your properties and choose what you want to add.</p></div>
+                <form asp-action="Media" asp-route-portalNav="seller" method="post" enctype="multipart/form-data" class="seller-media-form">
+                    @Html.AntiForgeryToken()
+                    @if (!ViewData.ModelState.IsValid) { <div asp-validation-summary="All" class="seller-validation" role="alert"></div> }
+                    <div class="mb-3"><label class="form-label" asp-for="PropertyId">Property</label><select class="form-select" asp-for="PropertyId" required><option value="">Choose your property</option>@foreach(var item in Model.Listings){<option value="@item.Id">@item.Title — @item.Area</option>}</select><span asp-validation-for="PropertyId" class="text-danger small"></span></div>
+                    <div class="mb-3"><label class="form-label" asp-for="AssetType">Media type</label><select class="form-select" asp-for="AssetType"><option value="image">Property photos</option><option value="brochure">PDF brochure</option><option value="video">Property video</option><option value="tour">360° tour video</option></select></div>
+                    <div class="mb-3" id="photoUploadFields"><label class="form-label" asp-for="Photos">Photos</label><input class="form-control" asp-for="Photos" type="file" accept=".jpg,.jpeg,.png,.webp" multiple/><span asp-validation-for="Photos" class="text-danger small"></span><div class="form-text">JPG, PNG, or WebP · Up to 20 photos · 10 MB per photo</div><div id="photoPreview" class="d-flex flex-wrap gap-2 mt-3"></div></div>
+                    <div class="mb-4" id="singleUploadFields"><label class="form-label" asp-for="File">File</label><input class="form-control" asp-for="File" type="file" accept=".pdf,.mp4,.webm,.mov"/><span asp-validation-for="File" class="text-danger small"></span><div class="form-text">PDF up to 10 MB · Video up to 50 MB</div></div>
+                    <button class="seller-media-submit" type="submit"><i class="bi bi-cloud-arrow-up me-2"></i>Upload and attach</button>
+                </form>
+            </section>
+            <section class="seller-media-card">
+                <div class="seller-media-card-head"><h2>Your properties</h2><p>Media currently attached to each listing.</p></div>
+                <div class="seller-uploaded">
+                    @foreach(var item in Model.Listings)
+                    {
+                        var imageUrl = AssetUrl(item.Image);
+                        var brochureUrl = AssetUrl(item.BrochureUrl);
+                        var tourUrl = AssetUrl(item.VideoOrTourUrl);
+                        <article class="seller-property-card">
+                            @if (!string.IsNullOrWhiteSpace(imageUrl)) { <img class="seller-property-thumb" src="@imageUrl" alt="@item.Title" loading="lazy" onerror="this.onerror=null;this.src='/assets/home.jpg'" /> } else { <div class="seller-property-thumb seller-property-fallback"><i class="bi bi-house-fill"></i></div> }
+                            <div><h3 class="seller-property-title">@item.Title</h3><div class="seller-property-meta">@item.Type · @item.Area · ৳ @item.Price.ToString("N0")</div>
+                                <div class="seller-asset-status">
+                                    @if (!string.IsNullOrWhiteSpace(brochureUrl)) { <a class="seller-asset-pill ready" href="@brochureUrl" target="_blank" rel="noopener"><i class="bi bi-file-earmark-pdf"></i>Brochure</a> } else { <span class="seller-asset-pill"><i class="bi bi-file-earmark"></i>No brochure</span> }
+                                    @if (!string.IsNullOrWhiteSpace(tourUrl)) { <a class="seller-asset-pill ready" href="@tourUrl" target="_blank" rel="noopener"><i class="bi bi-play-circle"></i>Tour/video</a> } else { <span class="seller-asset-pill"><i class="bi bi-camera-video"></i>No tour</span> }
+                                    <a class="seller-asset-pill ready" asp-action="Media" asp-route-propertyId="@item.Id" asp-route-type="image" asp-route-portalNav="seller"><i class="bi bi-plus-circle"></i>Add media</a>
+                                </div>
+                            </div>
+                        </article>
+                    }
+                </div>
+            </section>
+        </div>
+    }
+</main>
+<script>
+(() => {
+    const type = document.getElementById('AssetType');
+    const photoFields = document.getElementById('photoUploadFields');
+    const fileFields = document.getElementById('singleUploadFields');
+    const photos = document.getElementById('Photos');
+    const file = document.getElementById('File');
+    if (!type || !photoFields || !fileFields || !photos || !file) return;
+    const update = () => {
+        const isImage = type.value === 'image';
+        photoFields.hidden = !isImage;
+        fileFields.hidden = isImage;
+        photos.required = isImage;
+        file.required = !isImage;
+        file.accept = type.value === 'brochure' ? '.pdf' : '.mp4,.webm,.mov';
+    };
+    type.addEventListener('change', update);
+    photos.addEventListener('change', () => {
+        const preview = document.getElementById('photoPreview');
+        preview.replaceChildren();
+        Array.from(photos.files || []).filter(selected => selected.type.startsWith('image/')).forEach(selected => {
+            const image = document.createElement('img');
+            image.src = URL.createObjectURL(selected); image.alt = selected.name;
+            image.className = 'rounded-3 border'; image.style.cssText = 'width:84px;height:72px;object-fit:cover';
+            preview.append(image);
+        });
+    });
+    update();
+})();
+</script>

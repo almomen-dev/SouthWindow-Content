@@ -1,0 +1,494 @@
+@{
+    var navController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var navAction = ViewContext.RouteData.Values["action"]?.ToString();
+    var isHomeNav = navController == "Home" && navAction == "Index";
+    var isAboutNav = navController == "Home" && navAction == "About";
+    var isPropertiesNav = navController == "Properties";
+    var isContactNav = navController == "Home" && navAction == "Contact";
+    var isEventsNav = navController == "Events";
+    var isToolsNav = navController == "Tools";
+    var isPortalsNav = navController is "Buyer" or "Seller" or "Admin";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="description" content="South Window - Your trusted property partner in Bangladesh" />
+    <meta name="author" content="South Window" />
+    <title>@ViewData["Title"] - South Window</title>
+    <link rel="icon" type="image/x-icon" href="~/assets/favicon.ico" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="~/css/mystyle.css" rel="stylesheet" asp-append-version="true" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        .navbar-custom {
+            background: #ffffff !important;
+            padding: 0 !important;
+            min-height: 50px;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08) !important;
+            border-radius: 0 !important;
+            position: relative;
+            z-index: 1050 !important;
+            overflow: visible !important;
+        }
+        .navbar-custom .navbar-brand {
+            color: #004d40 !important;
+            font-size: 1.3rem !important;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .navbar-custom .navbar-brand img {
+            height: 34px !important;
+            width: auto !important;
+        }
+        .navbar-custom .navbar-nav .nav-link {
+            padding: 8px 11px !important;
+            font-size: 15px !important;
+            color: #004d40 !important;
+            border-radius: 30px !important;
+            transition: all 0.3s ease !important;
+            font-weight: 500 !important;
+            background: transparent !important;
+            white-space: nowrap;
+        }
+        .navbar-custom .navbar-nav .nav-link:hover,
+        .navbar-custom .navbar-nav .nav-link.active {
+            background: rgba(0, 105, 92, 0.08) !important;
+            color: #00695c !important;
+        }
+        .top-gradient {
+            background: linear-gradient(90deg, #ffffff 0%, #ffffff 20%, #00695c 45%, #00695c 55%, #ffffff 80%, #ffffff 100%);
+            padding: 8px 0;
+        }
+        .top-gradient .date-text {
+            color: #ffffff;
+            font-weight: 500;
+            font-size: 15px;
+            text-shadow: 0 1px 4px rgba(0,0,0,0.3);
+        }
+        .footer-custom {
+            position: relative;
+            overflow: hidden;
+            margin-top: 0 !important;
+            padding: 58px 0 0;
+            color: #e8f3f0;
+            background: radial-gradient(ellipse at 82% 0%, rgba(41, 156, 135, .22), transparent 34%), linear-gradient(135deg, #073c37 0%, #082f30 52%, #102c36 100%);
+            border-top: 1px solid rgba(255,255,255,.12);
+        }
+        .footer-custom a { color: #d5e7e3; text-decoration: none; transition: color .18s ease, transform .18s ease; }
+        .footer-custom a:hover { color: #fff; }
+        .footer-main-grid { display:grid; grid-template-columns: 1.45fr .8fr .9fr 1fr; gap:44px; padding-bottom:42px; }
+        .footer-brand { display:inline-flex; align-items:center; gap:11px; color:#fff !important; font-size:1.3rem; font-weight:800; letter-spacing:-.035em; }
+        .footer-brand-mark { width:40px; height:40px; display:grid; place-items:center; border-radius:13px; color:#b7f0df; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.14); font-size:1.15rem; }
+        .footer-description { max-width:340px; margin:17px 0 20px; color:#b4cbc5; font-size:.9rem; line-height:1.75; }
+        .footer-eyebrow { margin:5px 0 18px; color:#8fbaaf; font-size:.72rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
+        .footer-link-list { display:grid; gap:12px; margin:0; padding:0; list-style:none; font-size:.88rem; }
+        .footer-contact-line { display:flex; align-items:flex-start; gap:10px; margin:0 0 13px; color:#d5e7e3; font-size:.86rem; line-height:1.55; }
+        .footer-contact-line i { margin-top:2px; color:#72cbb4; }
+        .footer-cta { display:inline-flex; align-items:center; gap:9px; padding:10px 15px; border:1px solid rgba(154,226,207,.38); border-radius:11px; color:#effff9 !important; background:rgba(255,255,255,.07); font-size:.83rem; font-weight:700; }
+        .footer-cta:hover { background:rgba(255,255,255,.14); }
+        .footer-bottom { border-top:1px solid rgba(220,245,238,.13); padding:18px 0 20px; display:flex; justify-content:space-between; align-items:center; gap:16px; color:#a9c2bc; font-size:.78rem; }
+        .footer-bottom-links { display:flex; gap:20px; align-items:center; }
+        .footer-version { display:inline-flex; align-items:center; padding:4px 8px; border:1px solid rgba(220,245,238,.18); border-radius:999px; color:#d0e4de; background:rgba(255,255,255,.06); font-size:.69rem; font-weight:750; letter-spacing:.04em; }
+        .footer-back-top { display:inline-flex; align-items:center; gap:7px; }
+        @@media(max-width: 767.98px) { .footer-custom { padding-top:40px; } .footer-main-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:30px 24px; padding-bottom:30px; } .footer-brand-column { grid-column:1/-1; } .footer-bottom { align-items:flex-start; flex-direction:column; } }
+        @@media(max-width: 420px) { .footer-main-grid { grid-template-columns:1fr; gap:24px; } .footer-brand-column { grid-column:auto; } .footer-bottom-links { flex-wrap:wrap; gap:12px 18px; } }
+        .navbar-account-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+            flex: 0 0 auto;
+            white-space: nowrap;
+        }
+        .navbar-account-name { white-space: nowrap; }
+        .navbar-account-actions form { flex: 0 0 auto; }
+        .navbar-dashboard-btn,
+        .navbar-signout-btn {
+            display: inline-flex !important;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            min-height: 38px;
+            padding: 7px 14px !important;
+            border: 1px solid #00695c !important;
+            border-radius: 24px !important;
+            font-size: 14px !important;
+            font-weight: 600 !important;
+            line-height: 1.2 !important;
+            white-space: nowrap !important;
+            text-decoration: none;
+        }
+        .navbar-dashboard-btn { color: #00695c !important; background: #fff !important; }
+        .navbar-dashboard-btn:hover { color: #fff !important; background: #00695c !important; }
+        .navbar-signout-btn { color: #fff !important; background: #00695c !important; }
+        .navbar-signout-btn:hover { color: #fff !important; background: #004d40 !important; }
+        @@media (min-width: 992px) {
+            .navbar-custom .navbar-collapse { flex-wrap: nowrap; min-width: 0; }
+            .navbar-custom .navbar-nav { flex-wrap: nowrap; min-width: 0; }
+        }
+        @@media (min-width: 992px) and (max-width: 1399.98px) {
+            .navbar-custom .navbar-nav .nav-link { padding-left: 7px !important; padding-right: 7px !important; font-size: 14px !important; }
+            .navbar-custom .navbar-brand { font-size: 1.1rem !important; }
+            .navbar-dashboard-btn, .navbar-signout-btn { padding-left: 10px !important; padding-right: 10px !important; }
+        }
+    </style>
+    @await RenderSectionAsync("Styles", required: false)
+    <style id="site-navbar-consistency">
+        /* View-specific styles are rendered above; keep the shared header identical on every route. */
+        /* Keep the footer's seller-portal green consistent even when a view has legacy footer CSS. */
+        .footer-custom { background:linear-gradient(180deg,#00695c 0%,#004d40 50%,#002d26 100%) !important; border-top:2px solid #004d40 !important; }
+        /* Give clicked controls a clear in-use state, and keep toggle/tab selections visible. */
+        button:not(:disabled):focus, .btn:not(:disabled):focus, [role="button"]:focus {
+            color:#fff !important;
+            background-color:#00695c !important;
+            border-color:#00695c !important;
+            outline:0 !important;
+            box-shadow:0 0 0 .22rem rgba(0,105,92,.24) !important;
+        }
+        button.btn-close:focus { background-color:transparent !important; box-shadow:0 0 0 .22rem rgba(0,105,92,.24) !important; }
+        button:not(:disabled):active, .btn:not(:disabled):active, [role="button"]:active {
+            color:#fff !important;
+            background-color:#004d40 !important;
+            border-color:#004d40 !important;
+        }
+        button[aria-pressed="true"], .btn[aria-pressed="true"], .btn.active, button.active,
+        [role="tab"][aria-selected="true"] {
+            color:#fff !important;
+            background-color:#00695c !important;
+            border-color:#00695c !important;
+        }
+        .navbar-nav .nav-link.active { color:#00695c !important; background:rgba(0,105,92,.1) !important; }
+        .navbar-custom { background:#fff !important; padding:0 !important; min-height:50px !important; position:relative !important; z-index:1050 !important; overflow:visible !important; }
+        .navbar-custom > .container { display:flex !important; flex-wrap:nowrap !important; align-items:center !important; }
+        .navbar-custom .navbar-brand { flex:0 0 auto !important; white-space:nowrap !important; color:#004d40 !important; font-size:1.3rem !important; }
+        .navbar-custom .navbar-brand img { height:34px !important; width:auto !important; }
+        .navbar-custom .navbar-collapse { flex:1 1 auto !important; min-width:0 !important; }
+        .navbar-custom .navbar-nav { flex-wrap:nowrap !important; align-items:center !important; min-width:0 !important; }
+        .navbar-custom .navbar-nav .nav-link { padding:8px 9px !important; font-size:15px !important; line-height:1.2 !important; white-space:nowrap !important; color:#004d40 !important; }
+        .navbar-custom .navbar-nav .nav-link.active { color:#fff !important; background:#00695c !important; box-shadow:0 3px 9px rgba(0,77,64,.2); }
+        .navbar-custom .navbar-account-actions { display:flex !important; flex:0 0 auto !important; flex-wrap:nowrap !important; align-items:center !important; gap:10px !important; white-space:nowrap !important; }
+        .navbar-custom .navbar-account-actions form { flex:0 0 auto !important; margin:0 !important; }
+        .navbar-custom .navbar-account-name { white-space:nowrap !important; }
+        .navbar-custom .navbar-dashboard-btn, .navbar-custom .navbar-signout-btn { display:inline-flex !important; align-items:center !important; justify-content:center !important; min-height:38px !important; white-space:nowrap !important; line-height:1.2 !important; }
+        .navbar-custom .navbar-dashboard-btn { color:#005b50 !important; background:linear-gradient(135deg,#e9f7f4,#d9efea) !important; border:1px solid #9acfc5 !important; box-shadow:0 2px 7px rgba(0,105,92,.10); transition:color .2s ease,background .2s ease,box-shadow .2s ease,transform .2s ease; }
+        .navbar-custom .navbar-dashboard-btn:hover { color:#fff !important; background:#00695c !important; border-color:#00695c !important; box-shadow:0 5px 13px rgba(0,77,64,.22); transform:translateY(-1px); }
+        .navbar-profile-toggle { position:relative; display:inline-flex; align-items:center; justify-content:center; width:42px; height:42px; padding:0; border:1px solid #8fc9be; border-radius:50%; color:#00695c; background:linear-gradient(135deg,#e9f7f4,#d2ebe6); box-shadow:0 2px 8px rgba(0,105,92,.14); font-size:1.2rem; transition:color .2s ease,background .2s ease,border-color .2s ease,box-shadow .2s ease,transform .2s ease; }
+        .navbar-profile-role { color:#315d56; font-size:.84rem; font-weight:750; line-height:1; white-space:nowrap; }
+        .navbar-profile-toggle:hover, .navbar-profile-toggle[aria-expanded="true"] { color:#fff; background:#00695c; border-color:#00695c; box-shadow:0 5px 13px rgba(0,77,64,.24); transform:translateY(-1px); }
+        .navbar-profile-caret { position:absolute; right:-5px; bottom:-2px; display:flex; width:16px; height:16px; align-items:center; justify-content:center; border:2px solid #fff; border-radius:50%; color:#fff; background:#00695c; font-size:.5rem; }
+        .navbar-profile-menu { min-width:250px; padding:8px; border:1px solid #e5ecea; border-radius:12px; box-shadow:0 12px 32px rgba(0,40,34,.15); }
+        .navbar-profile-summary { display:flex; align-items:center; gap:11px; padding:10px 8px; }
+        .navbar-profile-avatar { display:flex; width:40px; height:40px; flex:0 0 40px; align-items:center; justify-content:center; border-radius:50%; color:#00695c; background:#e4f1ee; font-size:1.2rem; }
+        .navbar-profile-identity { display:flex; min-width:0; flex-direction:column; }
+        .navbar-profile-identity strong { overflow:hidden; color:#18332e; font-size:.9rem; text-overflow:ellipsis; white-space:nowrap; }
+        .navbar-profile-identity small { overflow:hidden; color:#6c7c78; font-size:.75rem; text-overflow:ellipsis; white-space:nowrap; }
+        .navbar-profile-menu .dropdown-item { display:flex; align-items:center; gap:9px; padding:9px 10px; border-radius:7px; color:#344a45; font-size:.9rem; }
+        .navbar-profile-menu .dropdown-item:hover { color:#005b50; background:#edf6f4; }
+        .navbar-profile-menu .dropdown-item i { width:18px; color:#00796b; text-align:center; }
+        .navbar-profile-menu .navbar-profile-signout { width:100%; color:#b42332; }
+        .navbar-profile-menu .navbar-profile-signout i { color:#b42332; }
+        @@media (min-width: 992px) and (max-width: 1399.98px) {
+            .navbar-custom .navbar-nav .nav-link { padding-left:6px !important; padding-right:6px !important; font-size:14px !important; }
+            .navbar-custom .navbar-brand { font-size:1.1rem !important; }
+            .navbar-custom .navbar-account-actions { gap:7px !important; }
+        }
+        @@media (max-width: 991.98px) {
+            .navbar-custom > .container { flex-wrap:wrap !important; }
+            .navbar-custom .navbar-collapse { flex-basis:100% !important; }
+            .navbar-custom .navbar-nav { align-items:stretch !important; }
+            .navbar-custom .navbar-account-actions { justify-content:flex-start !important; padding:8px 0 12px !important; }
+        }
+    </style>
+</head>
+<body id="top">
+    <!-- Top Date Banner & Navbar -->
+    <div style="box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08); position: relative; z-index: 1050;">
+        <div class="top-gradient">
+            <div class="container px-4 px-lg-5">
+                <div class="text-center">
+                    <span class="date-text">
+                        <i class="bi bi-calendar3 me-1"></i> @DateTime.Now.ToString("dddd, dd MMMM yyyy")
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <nav class="navbar navbar-expand-lg navbar-custom">
+            <div class="container px-4 px-lg-5" style="overflow: visible !important;">
+                <a class="navbar-brand fw-bold d-flex align-items-center" asp-controller="Home" asp-action="Index">
+                    <img src="~/assets/logo1.png" alt="South Window Logo" style="height: 28px; width: auto; margin-right: 8px;" />
+                    South Window
+                </a>
+
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain" style="background: rgba(0,77,64,0.08); padding: 4px 8px;">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="navbarMain" style="overflow: visible !important;">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0" style="gap: 4px;">
+                        <li class="nav-item">
+                            <a class="nav-link @(isHomeNav ? "active" : "")" asp-controller="Home" asp-action="Index" aria-current="@(isHomeNav ? "page" : null)">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(isAboutNav ? "active" : "")" asp-controller="Home" asp-action="About" aria-current="@(isAboutNav ? "page" : null)">About</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(isPropertiesNav ? "active" : "")" asp-controller="Properties" asp-action="Index" aria-current="@(isPropertiesNav ? "page" : null)">Properties</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(isContactNav ? "active" : "")" asp-controller="Home" asp-action="Contact" aria-current="@(isContactNav ? "page" : null)">Contact</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link d-flex align-items-center gap-1 @(isEventsNav ? "active" : "")" asp-controller="Events" asp-action="Index" aria-current="@(isEventsNav ? "page" : null)">
+                                Expo 2026 <span class="badge bg-danger rounded-pill" style="font-size: 0.65rem;">LIVE</span>
+                            </a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle @(isToolsNav ? "active" : "")" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Tools</a>
+                            <ul class="dropdown-menu rounded-3 shadow border-0">
+                                <li><a class="dropdown-item" asp-controller="Tools" asp-action="LoanCalculator">Loan Calculator</a></li>
+                                <li><a class="dropdown-item" asp-controller="Tools" asp-action="LoanEligibility">Loan Eligibility</a></li>
+                                <li><a class="dropdown-item" asp-controller="Tools" asp-action="LoanSupport">Loan Support Service</a></li>
+                                <li><a class="dropdown-item" asp-controller="Tools" asp-action="FarCalculator">FAR Calculator</a></li>
+                                <li><a class="dropdown-item" asp-controller="Tools" asp-action="PaintCostCalculator">Paint Cost Calculator</a></li>
+                                <li><a class="dropdown-item" asp-controller="Tools" asp-action="RegistrationCostCalculator">Registration Cost</a></li>
+                                <li><a class="dropdown-item" asp-controller="Tools" asp-action="LegalDocumentsInfo">Legal Documents Guide</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle @(isPortalsNav ? "active" : "")" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Portals</a>
+                            <ul class="dropdown-menu rounded-3 shadow border-0">
+                                @if (User.Identity?.IsAuthenticated != true || User.IsInRole("Buyer"))
+                                {
+                                <li><h6 class="dropdown-header">Buyer</h6></li>
+                                <li><a class="dropdown-item" asp-controller="Buyer" asp-action="Dashboard">Buyer Dashboard</a></li>
+                                <li><a class="dropdown-item" asp-controller="Buyer" asp-action="Requirements">Buyer Requirements</a></li>
+                                <li><a class="dropdown-item" asp-controller="Buyer" asp-action="Favorites">My Favorites</a></li>
+                                <li><a class="dropdown-item" asp-controller="Buyer" asp-action="Watchlist">Watchlist</a></li>
+                                <li><a class="dropdown-item" asp-controller="Buyer" asp-action="AreaAlerts">Area Alerts</a></li>
+                                <li><a class="dropdown-item" asp-controller="Buyer" asp-action="VisitBooking">Visit Booking</a></li>
+                                }
+                                @if (User.Identity?.IsAuthenticated != true || User.IsInRole("Seller"))
+                                {
+                                @if (User.Identity?.IsAuthenticated != true || User.IsInRole("Buyer"))
+                                {
+                                <li><hr class="dropdown-divider" /></li>
+                                }
+                                <li><h6 class="dropdown-header">Seller</h6></li>
+                                <li><a class="dropdown-item" asp-controller="Seller" asp-action="Dashboard">Seller Dashboard</a></li>
+                                <li><a class="dropdown-item" asp-controller="Seller" asp-action="CreateListing">Add New Listing</a></li>
+                                <li><a class="dropdown-item" asp-controller="Seller" asp-action="NewSellers">New Sellers</a></li>
+                                <li><a class="dropdown-item" asp-controller="Seller" asp-action="DeveloperProgress">Developer Progress</a></li>
+                                }
+                                @if (User.Identity?.IsAuthenticated != true || User.IsInRole("Admin"))
+                                {
+                                @if (User.Identity?.IsAuthenticated != true || User.IsInRole("Buyer") || User.IsInRole("Seller"))
+                                {
+                                <li><hr class="dropdown-divider" /></li>
+                                }
+                                <li><h6 class="dropdown-header">Admin</h6></li>
+                                <li><a class="dropdown-item" asp-controller="Admin" asp-action="Dashboard">Admin Dashboard</a></li>
+                                <li><a class="dropdown-item" asp-controller="Admin" asp-action="Analytics">Analytics</a></li>
+                                <li><a class="dropdown-item" asp-controller="Admin" asp-action="ListingApprovals">Listing Approvals</a></li>
+                                <li><a class="dropdown-item" asp-controller="Admin" asp-action="TestimonialModeration">Testimonial Moderation</a></li>
+                                <li><a class="dropdown-item" asp-controller="Admin" asp-action="Users">User Management</a></li>
+                                }
+                            </ul>
+                        </li>
+                    </ul>
+
+                    <div class="navbar-account-actions">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            @if (User.IsInRole("Buyer"))
+                            {
+                                <a asp-controller="Buyer" asp-action="Dashboard" class="navbar-dashboard-btn"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a>
+                            }
+                            else if (User.IsInRole("Seller"))
+                            {
+                                <a asp-controller="Seller" asp-action="Dashboard" class="navbar-dashboard-btn"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a>
+                            }
+                            else if (User.IsInRole("Admin"))
+                            {
+                                <a asp-controller="Admin" asp-action="Dashboard" class="navbar-dashboard-btn"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a>
+                            }
+                            <div class="dropdown navbar-profile-dropdown d-inline-flex align-items-center gap-2">
+                                <button class="navbar-profile-toggle" type="button" id="navbarProfileMenu" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Open account menu">
+                                    <i class="bi bi-person-fill" aria-hidden="true"></i>
+                                    <span class="navbar-profile-caret"><i class="bi bi-chevron-down" aria-hidden="true"></i></span>
+                                </button>
+                                <span class="navbar-profile-role">@(User.IsInRole("Buyer") ? "Buyer" : User.IsInRole("Seller") ? "Seller" : User.IsInRole("Admin") ? "System Admin" : "Account")</span>
+                                <div class="dropdown-menu dropdown-menu-end navbar-profile-menu" aria-labelledby="navbarProfileMenu">
+                                    <div class="navbar-profile-summary">
+                                        <span class="navbar-profile-avatar"><i class="bi bi-person-fill" aria-hidden="true"></i></span>
+                                        <span class="navbar-profile-identity">
+                                            <strong>@User.Identity.Name</strong>
+                                            <small>@User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value</small>
+                                        </span>
+                                    </div>
+                                    <div class="dropdown-divider"></div>
+                                    @if (User.IsInRole("Buyer"))
+                                    {
+                                        <a class="dropdown-item" asp-controller="Buyer" asp-action="Dashboard"><i class="bi bi-speedometer2"></i> Buyer dashboard</a>
+                                    }
+                                    else if (User.IsInRole("Seller"))
+                                    {
+                                        <a class="dropdown-item" asp-controller="Seller" asp-action="Dashboard"><i class="bi bi-speedometer2"></i> Seller dashboard</a>
+                                        <a class="dropdown-item" asp-controller="Seller" asp-action="Profile"><i class="bi bi-person"></i> My profile</a>
+                                    }
+                                    else if (User.IsInRole("Admin"))
+                                    {
+                                        <a class="dropdown-item" asp-controller="Admin" asp-action="Dashboard"><i class="bi bi-speedometer2"></i> Admin dashboard</a>
+                                    }
+                                    <div class="dropdown-divider"></div>
+                                    <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                                        <button type="submit" class="dropdown-item navbar-profile-signout"><i class="bi bi-box-arrow-right"></i> Sign out</button>
+                                    </form>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <a asp-controller="Account" asp-action="Login" class="btn rounded-pill px-4" style="background: #00695c; color: white !important; border: 1px solid #00695c; font-weight: 600; font-size: 14px; padding: 7px 20px;">
+                                <i class="bi bi-person-fill me-1"></i> Login / Register
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Main Body -->
+    <main role="main">
+        @{
+            var portalContext = Context.Request.Query["portalNav"].ToString().ToLowerInvariant();
+            var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+            var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+            var showBuyerSidebar = portalContext == "buyer" && User.IsInRole("Buyer");
+            var showSellerSidebar = User.IsInRole("Seller") && (portalContext == "seller" || currentController == "Seller");
+            var adminViewHasOwnSidebar = currentController == "Admin" && currentAction is "Dashboard" or "Analytics" or "ListingApprovals" or "TestimonialModeration" or "Users";
+            var showAdminSidebar = portalContext == "admin" && User.IsInRole("Admin") && !adminViewHasOwnSidebar;
+        }
+        @* Admin dashboard views render their own sidebar; other admin portal pages use the shared sidebar. *@
+        @if (showBuyerSidebar || showSellerSidebar || showAdminSidebar)
+        {
+            <div class="portal-context-layout" data-portal-role="@(showBuyerSidebar ? "buyer" : showSellerSidebar ? "seller" : "admin")">
+                <partial name="_PortalSidebarPartial" />
+                <div class="portal-context-main">
+                    @if (showSellerSidebar)
+                    {
+                        <button type="button" class="portal-mobile-menu" id="portalMobileMenu" aria-controls="sidebar" aria-expanded="false"><i class="bi bi-list"></i><span>Seller menu</span></button>
+                    }
+                    @RenderBody()
+                </div>
+            </div>
+        }
+        else
+        {
+            @RenderBody()
+        }
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer-custom">
+        <div class="container">
+            <div class="footer-main-grid">
+                <div class="footer-brand-column">
+                    <a class="footer-brand" asp-controller="Home" asp-action="Index" aria-label="South Window home">
+                        <span class="footer-brand-mark"><i class="bi bi-house-door-fill" aria-hidden="true"></i></span><span>South Window</span>
+                    </a>
+                    <p class="footer-description">A clearer way to explore homes, neighborhoods, and the next step in your property journey.</p>
+                    <a class="footer-cta" asp-controller="Properties" asp-action="Index"><i class="bi bi-search"></i>Explore properties<span aria-hidden="true">→</span></a>
+                </div>
+                <nav aria-label="Footer explore links">
+                    <h2 class="footer-eyebrow">Explore</h2>
+                    <ul class="footer-link-list">
+                        <li><a asp-controller="Properties" asp-action="Index">Browse properties</a></li>
+                        <li><a asp-controller="Home" asp-action="About">About South Window</a></li>
+                        <li><a asp-controller="Events" asp-action="Index">Events &amp; open houses</a></li>
+                        <li><a asp-controller="Home" asp-action="Contact">Contact our team</a></li>
+                    </ul>
+                </nav>
+                <nav aria-label="Footer tools links">
+                    <h2 class="footer-eyebrow">Property tools</h2>
+                    <ul class="footer-link-list">
+                        <li><a asp-controller="Tools" asp-action="LoanCalculator">Loan calculator</a></li>
+                        <li><a asp-controller="Tools" asp-action="RegistrationCostCalculator">Registration cost</a></li>
+                        <li><a asp-controller="Properties" asp-action="Compare">Compare homes</a></li>
+                        <li><a asp-controller="Properties" asp-action="AreaGuide" asp-route-area="Gulshan">Neighborhood guides</a></li>
+                    </ul>
+                </nav>
+                <div>
+                    <h2 class="footer-eyebrow">Get in touch</h2>
+                    <p class="footer-contact-line"><i class="bi bi-geo-alt"></i><span>Dhanmondi, Dhaka-1205<br />Bangladesh</span></p>
+                    <a class="footer-contact-line" href="mailto:info@southwindow.com"><i class="bi bi-envelope"></i><span>info@southwindow.com</span></a>
+                    <a class="footer-contact-line" href="tel:+8801711123456"><i class="bi bi-telephone"></i><span>+880 1711 123 456</span></a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>© @DateTime.Now.Year South Window. All rights reserved.</span>
+                <div class="footer-bottom-links">
+                    <span class="footer-version" title="Application version">v@(typeof(RealEstate.Web.Controllers.HomeController).Assembly.GetName().Version?.ToString(3))</span>
+                    <span>Made for your next move in Bangladesh</span>
+                    <a class="footer-back-top" href="#top" aria-label="Back to top">Back to top <i class="bi bi-arrow-up"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <partial name="_LoginModalPartial" />
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/scripts.js" asp-append-version="true"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const profileBtn = document.getElementById('profileBtn');
+            const profileDropdown = document.getElementById('profileDropdown');
+            if (profileBtn && profileDropdown) {
+                profileBtn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    profileDropdown.classList.toggle('show');
+                });
+                document.addEventListener('click', function (e) {
+                    if (!profileBtn.contains(e.target) && !profileDropdown.contains(e.target)) {
+                        profileDropdown.classList.remove('show');
+                    }
+                });
+            }
+
+            const loginTab = document.getElementById('loginTab');
+            const registerTab = document.getElementById('registerTab');
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+            if (loginTab && registerTab && loginForm && registerForm) {
+                loginTab.addEventListener('click', function () {
+                    loginForm.style.display = 'block';
+                    registerForm.style.display = 'none';
+                    loginTab.classList.add('active');
+                    loginTab.style.background = '#006169';
+                    loginTab.style.color = 'white';
+                    registerTab.classList.remove('active');
+                    registerTab.style.background = 'transparent';
+                    registerTab.style.color = '#006169';
+                });
+                registerTab.addEventListener('click', function () {
+                    loginForm.style.display = 'none';
+                    registerForm.style.display = 'block';
+                    registerTab.classList.add('active');
+                    registerTab.style.background = '#006169';
+                    registerTab.style.color = 'white';
+                    loginTab.classList.remove('active');
+                    loginTab.style.background = 'transparent';
+                    loginTab.style.color = '#006169';
+                });
+            }
+        });
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,61 @@
+@model RealEstate.Web.ViewModels.PropertyCompareViewModel
+@{ ViewData["Title"] = "Compare Properties"; }
+
+<section class="py-4 bg-light border-bottom">
+    <div class="container px-4 px-lg-5">
+        <h1 class="h2 fw-bold" style="color:#1a2a3a">Compare properties</h1>
+        <p class="text-muted mb-0">Compare property details side by side using live listing data.</p>
+    </div>
+</section>
+<section class="py-4">
+    <div class="container px-4 px-lg-5">
+        @if (Model.ApiUnavailable)
+        {
+            <div class="alert alert-warning">Property information is temporarily unavailable. Please try again.</div>
+        }
+        else if (Model.Properties.Count < 2)
+        {
+            <div class="text-center bg-white border rounded-4 p-5">
+                <i class="bi bi-arrow-left-right display-4 text-success"></i>
+                <h2 class="h4 mt-3">Select at least two properties</h2>
+                <p class="text-muted">Return to the property listings and select two or more homes to compare.</p>
+                <a asp-action="Index" asp-route-portalNav="@Context.Request.Query["portalNav"]" class="btn btn-success rounded-pill px-4">Browse properties</a>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive bg-white rounded-4 shadow-sm border">
+                <table class="table table-bordered align-middle mb-0 text-center">
+                    <thead class="table-success">
+                        <tr>
+                            <th class="text-start" style="min-width:155px">Property details</th>
+                            @foreach (var property in Model.Properties)
+                            {
+                                var remainingIds = string.Join(',', Model.Properties.Where(p => p.Id != property.Id).Select(p => p.Id));
+                                <th style="min-width:220px">
+                                    <div class="position-relative">
+                                        <img src="@(property.Images.FirstOrDefault() ?? property.Image ?? "/assets/home.jpg")" alt="@property.Title" class="img-fluid rounded-3 mb-2" style="height:150px;width:100%;object-fit:cover" />
+                                        <a href="@Url.Action("Compare", new { ids = remainingIds, portalNav = Context.Request.Query["portalNav"].ToString() })" class="btn btn-light btn-sm rounded-circle position-absolute top-0 end-0 m-2" aria-label="Remove @property.Title from comparison" title="Remove from comparison"><i class="bi bi-x-lg"></i></a>
+                                    </div>
+                                    <div class="fw-bold">@property.Title</div>
+                                    <div class="text-success fw-bold">৳ @property.Price.ToString("N0")</div>
+                                    <a asp-action="Details" asp-route-id="@property.Id" asp-route-portalNav="@Context.Request.Query["portalNav"]" class="btn btn-outline-success btn-sm rounded-pill mt-2">View details</a>
+                                </th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><th class="text-start">Listing type</th>@foreach (var property in Model.Properties) { <td>@property.ListingType</td> }</tr>
+                        <tr><th class="text-start">Property type</th>@foreach (var property in Model.Properties) { <td>@property.Type</td> }</tr>
+                        <tr><th class="text-start">Location</th>@foreach (var property in Model.Properties) { <td>@property.Area, @property.City</td> }</tr>
+                        <tr><th class="text-start">Bedrooms</th>@foreach (var property in Model.Properties) { <td>@(property.Bedrooms > 0 ? property.Bedrooms.ToString() : "—")</td> }</tr>
+                        <tr><th class="text-start">Bathrooms</th>@foreach (var property in Model.Properties) { <td>@(property.Bathrooms > 0 ? property.Bathrooms.ToString() : "—")</td> }</tr>
+                        <tr><th class="text-start">Size</th>@foreach (var property in Model.Properties) { <td>@(property.SizeSqft > 0 ? $"{property.SizeSqft:N0} sqft" : "—")</td> }</tr>
+                        <tr><th class="text-start">Parking spaces</th>@foreach (var property in Model.Properties) { <td>@(property.ParkingSpaces > 0 ? property.ParkingSpaces.ToString() : "—")</td> }</tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="text-center mt-4"><a asp-action="Index" asp-route-portalNav="@Context.Request.Query["portalNav"]" class="btn btn-outline-secondary rounded-pill px-4"><i class="bi bi-arrow-left me-1"></i>Back to properties</a></div>
+        }
+    </div>
+</section>

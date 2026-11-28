@@ -1,0 +1,37 @@
+@{
+    ViewData["Title"] = "Portal access required";
+    var requiredRole = ViewBag.RequiredRole as string;
+    var currentRole = ViewBag.CurrentRole as string ?? "Guest";
+}
+
+<section class="container py-5">
+    <div class="mx-auto text-center p-4 p-md-5 bg-white rounded-4 shadow-sm" style="max-width: 660px; border: 1px solid #e9ecef;">
+        <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 64px; height: 64px; background: #e6f3f0; color: #00695c;">
+            <i class="bi bi-shield-lock fs-3"></i>
+        </div>
+        <h1 class="h3 fw-bold">@(requiredRole is null ? "You can't access this page" : $"{requiredRole} account required")</h1>
+        @if (requiredRole is not null)
+        {
+            <p class="text-muted mt-3">This page is for <strong>@requiredRole</strong> accounts. You are signed in as <strong>@currentRole</strong>.</p>
+            <p class="text-muted">Sign out, then sign in or register with a @requiredRole account to continue.</p>
+        }
+        else
+        {
+            <p class="text-muted mt-3">Your account does not have permission to view this page.</p>
+        }
+        <div class="d-flex justify-content-center flex-wrap gap-2 mt-4">
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button type="submit" class="btn btn-success rounded-pill px-4">Sign out</button>
+                </form>
+                <a asp-controller="@(currentRole == "Admin" ? "Admin" : currentRole == "Seller" ? "Seller" : "Buyer")" asp-action="Dashboard" class="btn btn-outline-success rounded-pill px-4">Go to my dashboard</a>
+            }
+            else
+            {
+                <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@ViewBag.ReturnUrl" class="btn btn-success rounded-pill px-4">Sign in</a>
+                <a asp-controller="Account" asp-action="Register" class="btn btn-outline-success rounded-pill px-4">Create account</a>
+            }
+        </div>
+    </div>
+</section>

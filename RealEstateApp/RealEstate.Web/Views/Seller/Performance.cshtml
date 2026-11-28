@@ -1,0 +1,36 @@
+@model RealEstate.Web.ViewModels.SellerPerformanceViewModel
+@{ ViewData["Title"] = "Seller Performance"; }
+<div class="container-fluid p-4 p-lg-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div><h1 class="h3 fw-bold mb-1">Performance</h1><p class="text-muted mb-0">See how buyers engage with your listings.</p></div>
+        <a class="btn btn-success rounded-pill px-4" asp-controller="Seller" asp-action="CreateListing" asp-route-portalNav="seller"><i class="bi bi-plus-lg me-2"></i>Add a listing</a>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3"><div class="card h-100 border-0 shadow-sm rounded-4"><div class="card-body"><div class="small text-muted">Total views</div><div class="fs-2 fw-bold text-success">@Model.TotalViews.ToString("N0")</div><div class="small text-muted">Across your listings</div></div></div></div>
+        <div class="col-6 col-xl-3"><div class="card h-100 border-0 shadow-sm rounded-4"><div class="card-body"><div class="small text-muted">Buyer leads</div><div class="fs-2 fw-bold">@Model.TotalLeads.ToString("N0")</div><div class="small text-muted">Inquiries received</div></div></div></div>
+        <div class="col-6 col-xl-3"><div class="card h-100 border-0 shadow-sm rounded-4"><div class="card-body"><div class="small text-muted">Approved listings</div><div class="fs-2 fw-bold">@Model.ApprovedListings</div><div class="small text-muted">@Model.PendingListings pending review</div></div></div></div>
+        <div class="col-6 col-xl-3"><div class="card h-100 border-0 shadow-sm rounded-4"><div class="card-body"><div class="small text-muted">Average views</div><div class="fs-2 fw-bold">@Model.AverageViewsPerListing.ToString("N0")</div><div class="small text-muted">Per listing · @Model.TotalListings total</div></div></div></div>
+    </div>
+
+    <section class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="card-header bg-white py-3 px-4"><h2 class="h5 fw-bold mb-0">Listing performance</h2></div>
+        @if (Model.Listings.Count == 0)
+        {
+            <div class="card-body p-4"><p class="text-muted mb-0">Performance will appear after you add a listing.</p></div>
+        }
+        else
+        {
+            var maxViews = Math.Max(1, Model.Listings.Max(item => item.Views));
+            <div class="table-responsive"><table class="table align-middle mb-0">
+                <thead class="table-light"><tr><th class="ps-4">Property</th><th>Status</th><th>Price</th><th>Views</th><th>Leads</th><th class="pe-4">Reach</th></tr></thead>
+                <tbody>
+                @foreach (var item in Model.Listings)
+                {
+                    <tr><td class="ps-4"><div class="fw-semibold">@item.Title</div><div class="small text-muted">@item.Area</div></td><td><span class="badge rounded-pill text-bg-light">@item.Status</span></td><td>BDT @item.Price.ToString("N0")</td><td>@item.Views.ToString("N0")</td><td>@item.Leads</td><td class="pe-4" style="min-width:160px"><div class="progress" role="progressbar" aria-label="Listing views compared with your top listing" aria-valuenow="@item.Views" aria-valuemin="0" aria-valuemax="@maxViews" style="height:8px"><div class="progress-bar bg-success" style="width:@((int)Math.Round((double)item.Views / maxViews * 100))%"></div></div></td></tr>
+                }
+                </tbody>
+            </table></div>
+        }
+    </section>
+</div>

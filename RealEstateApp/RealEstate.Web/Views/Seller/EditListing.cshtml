@@ -1,0 +1,40 @@
+@model RealEstate.Web.ViewModels.SellerEditListingViewModel
+@{ ViewData["Title"] = "Edit Property"; }
+@section Styles {
+<style>
+.seller-form-page{max-width:1100px;margin:0 auto;padding:34px 28px 60px;color:#173d36}.seller-form-head{margin-bottom:22px}.seller-form-head .eyebrow{color:#008c7a;font-size:.75rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase}.seller-form-head h1{font-size:clamp(1.8rem,3vw,2.4rem);font-weight:800;letter-spacing:-.04em;margin:.45rem 0}.seller-form-head p{color:#71827e;margin:0}.seller-edit-card{background:#fff;border:1px solid #e1ebe8;border-radius:20px;padding:28px;box-shadow:0 12px 32px rgba(18,55,48,.05)}.seller-edit-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.seller-field label{display:block;font-size:.82rem;font-weight:750;margin-bottom:7px;color:#435c56}.seller-field input,.seller-field select,.seller-field textarea{width:100%;border:1px solid #dce8e4;border-radius:11px;padding:11px 13px;color:#173d36;background:#fbfdfc}.seller-field textarea{min-height:135px;resize:vertical}.seller-field.full,.seller-edit-subhead,.seller-checks{grid-column:1/-1}.seller-edit-subhead{border-bottom:1px solid #edf2f0;padding:8px 0 10px;margin-top:7px;font-size:.95rem;font-weight:800}.seller-checks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.seller-check{display:flex;align-items:center;gap:9px;padding:10px 12px;background:#f6faf8;border:1px solid #e5efeb;border-radius:10px;font-size:.85rem}.seller-edit-actions{display:flex;justify-content:space-between;gap:14px;margin-top:24px}.seller-save{border:0;border-radius:11px;padding:12px 18px;background:#00796b;color:#fff;font-weight:750}.seller-save:hover{background:#00685c}.seller-error{color:#a02a36}.seller-edit-card .validation-summary-errors{padding:12px 16px;background:#fff0f0;border:1px solid #f5d0d2;border-radius:12px;margin-bottom:18px}.seller-edit-card .validation-summary-errors ul{margin:0;padding-left:18px}
+@@media(max-width:800px){.seller-edit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.seller-checks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@@media(max-width:560px){.seller-form-page{padding:26px 16px 42px}.seller-edit-card{padding:20px}.seller-edit-grid,.seller-checks{grid-template-columns:1fr}.seller-field.full,.seller-edit-subhead,.seller-checks{grid-column:auto}.seller-edit-actions{flex-direction:column-reverse}}
+</style>
+}
+<main class="seller-form-page">
+    <header class="seller-form-head"><div class="eyebrow">My listings · #@Model.Id</div><h1>Edit property</h1><p>Update the details buyers see. Changes are sent back for review.</p></header>
+    <form asp-action="EditListing" asp-route-portalNav="seller" method="post" class="seller-edit-card">
+        @Html.AntiForgeryToken()<input asp-for="Id" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="seller-error"></div>
+        <div class="seller-edit-grid">
+            <div class="seller-field full"><label asp-for="Title">Listing title</label><input asp-for="Title" maxlength="200" /><span asp-validation-for="Title" class="text-danger small"></span></div>
+            <div class="seller-field full"><label asp-for="Description">Description</label><textarea asp-for="Description" maxlength="4000"></textarea><span asp-validation-for="Description" class="text-danger small"></span></div>
+            <div class="seller-field"><label asp-for="PropertyTypeId">Property type</label><select asp-for="PropertyTypeId"><option value="0">Choose a type</option>@foreach(var type in Model.PropertyTypes){<option value="@type.Id">@type.Name</option>}</select></div>
+            <div class="seller-field"><label asp-for="LocationId">Area</label><select asp-for="LocationId"><option value="0">Choose an area</option>@foreach(var location in Model.Locations){<option value="@location.Id">@location.AreaName, @location.City</option>}</select></div>
+            <div class="seller-field"><label asp-for="ListingType">Listing type</label><select asp-for="ListingType"><option value="ForSale">For sale</option><option value="ForRent">For rent</option></select></div>
+            <div class="seller-field"><label asp-for="ConditionStatus">Condition</label><input asp-for="ConditionStatus" /></div>
+            <div class="seller-field"><label asp-for="Price">Price (৳)</label><input asp-for="Price" type="number" min="0" step="1000" /></div>
+            <div class="seller-field"><label asp-for="PriceType">Price type</label><input asp-for="PriceType" /></div>
+            <div class="seller-field"><label asp-for="Address">Street address</label><input asp-for="Address" maxlength="300" /></div>
+            <div class="seller-field"><label asp-for="PostalCode">Postal code</label><input asp-for="PostalCode" /></div>
+            <div class="seller-edit-subhead">Property details</div>
+            <div class="seller-field"><label asp-for="Bedrooms">Bedrooms</label><input asp-for="Bedrooms" type="number" min="0" max="50" /></div>
+            <div class="seller-field"><label asp-for="Bathrooms">Bathrooms</label><input asp-for="Bathrooms" type="number" min="0" max="50" /></div>
+            <div class="seller-field"><label asp-for="ParkingSpaces">Parking spaces</label><input asp-for="ParkingSpaces" type="number" min="0" max="50" /></div>
+            <div class="seller-field"><label asp-for="SizeSqft">Size (sq ft)</label><input asp-for="SizeSqft" type="number" min="1" /></div>
+            <div class="seller-field"><label asp-for="FloorLevel">Floor level</label><input asp-for="FloorLevel" /></div>
+            <div class="seller-field"><label asp-for="TotalFloors">Total floors</label><input asp-for="TotalFloors" /></div>
+            <div class="seller-edit-subhead">Amenities</div>
+            <div class="seller-checks">
+                <label class="seller-check"><input asp-for="HasBalcony" /> Balcony</label><label class="seller-check"><input asp-for="HasGarden" /> Garden</label><label class="seller-check"><input asp-for="HasPool" /> Pool</label><label class="seller-check"><input asp-for="HasSecurity" /> Security</label><label class="seller-check"><input asp-for="HasElevator" /> Elevator</label><label class="seller-check"><input asp-for="IsFurnished" /> Furnished</label><label class="seller-check"><input asp-for="HasParking" /> Parking</label><label class="seller-check"><input asp-for="HasCctv" /> CCTV</label>
+            </div>
+        </div>
+        <div class="seller-edit-actions"><a class="btn btn-outline-secondary" asp-action="Listings" asp-route-portalNav="seller">Cancel</a><button class="seller-save" type="submit"><i class="bi bi-check2 me-1"></i>Save changes</button></div>
+    </form>
+</main>

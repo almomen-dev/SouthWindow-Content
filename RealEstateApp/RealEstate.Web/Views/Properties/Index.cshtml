@@ -1,0 +1,739 @@
+@model RealEstate.Web.ViewModels.PropertyListViewModel
+@{ ViewData["Title"] = "Browse Properties"; var pageCount = (int)Math.Ceiling(Model.Total / (double)Math.Max(Model.PageSize, 1)); }
+@section Styles { <style>
+
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* ===== PAGE HEADER ===== */
+        .page-header-section {
+            background: linear-gradient(135deg, #fafbfc 0%, #f0f2f5 100%);
+            padding: 30px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+        .page-header-section h2 {
+            font-weight: 800;
+            color: #1a2a3a;
+            font-size: 1.8rem;
+            margin-bottom: 4px;
+        }
+        .page-header-section p {
+            color: #6c757d;
+            font-size: 0.95rem;
+            margin-bottom: 0;
+        }
+        .page-header-section .property-count-badge {
+            background: #00695c;
+            color: white;
+            padding: 6px 18px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        /* ===== FILTER SIDEBAR ===== */
+        .filter-sidebar {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid #e9ecef;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.04);
+        }
+        .filter-sidebar .filter-title {
+            font-weight: 700;
+            font-size: 1rem;
+            color: #1a2a3a;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .filter-sidebar .filter-group {
+            margin-bottom: 18px;
+        }
+        .filter-sidebar .filter-group label {
+            font-weight: 600;
+            font-size: 0.75rem;
+            color: #1a2a3a;
+            margin-bottom: 4px;
+            display: block;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .filter-sidebar .filter-group .form-control,
+        .filter-sidebar .filter-group .form-select {
+            border-radius: 10px;
+            border-color: #e9ecef;
+            padding: 8px 14px;
+            font-size: 0.85rem;
+            background: #fafbfc;
+            transition: all 0.3s ease;
+        }
+        .filter-sidebar .filter-group .form-control:focus,
+        .filter-sidebar .filter-group .form-select:focus {
+            border-color: #00695c;
+            box-shadow: 0 0 0 3px rgba(0,105,92,0.08);
+            background: white;
+        }
+        .filter-sidebar .filter-group .form-check {
+            padding-left: 26px;
+        }
+        .filter-sidebar .filter-group .form-check-input:checked {
+            background-color: #00695c;
+            border-color: #00695c;
+        }
+        .filter-sidebar .filter-group .form-check-label {
+            font-size: 0.85rem;
+            color: #4a5a6a;
+        }
+        .filter-sidebar .btn-apply {
+            background: #00695c;
+            border: none;
+            border-radius: 10px;
+            padding: 10px;
+            font-weight: 600;
+            width: 100%;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        .filter-sidebar .btn-apply:hover {
+            background: #004d40;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,105,92,0.2);
+        }
+        .filter-sidebar .btn-reset {
+            background: transparent;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 10px;
+            font-weight: 600;
+            width: 100%;
+            color: #6c757d;
+            margin-top: 8px;
+            transition: all 0.3s ease;
+        }
+        .filter-sidebar .btn-reset:hover {
+            background: #f8f9fa;
+            border-color: #00695c;
+            color: #00695c;
+        }
+
+        /* ===== PROPERTY CARDS ===== */
+        .property-card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid #e9ecef;
+            border-radius: 16px;
+            overflow: hidden;
+            background: white;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.02);
+        }
+        .property-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.08);
+            border-color: #00695c;
+        }
+        .property-card .img-wrapper {
+            position: relative;
+            overflow: hidden;
+            height: 220px;
+        }
+        .property-card .img-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: all 0.6s ease;
+        }
+        .property-card:hover .img-wrapper img {
+            transform: scale(1.05);
+        }
+        .property-card .img-wrapper .card-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            font-size: 0.6rem;
+            padding: 4px 14px;
+            border-radius: 30px;
+            z-index: 5;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+        }
+        .property-card .img-wrapper .card-badge.sale {
+            background: #00695c;
+            color: white;
+        }
+        .property-card .img-wrapper .card-badge.rent {
+            background: #f59e0b;
+            color: white;
+        }
+        .property-card .img-wrapper .card-badge.under-construction {
+            background: #7c3aed;
+            color: white;
+        }
+        .property-card .img-wrapper .wishlist-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.92);
+            border: none;
+            color: #dc3545;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+        }
+        .property-card .img-wrapper .wishlist-btn:hover {
+            transform: scale(1.1);
+        }
+        .property-card .img-wrapper .wishlist-btn.active {
+            background: #dc3545;
+            color: white;
+        }
+        .property-card .card-body {
+            padding: 16px 18px 14px !important;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .property-card .property-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin-bottom: 2px;
+            color: #1a2a3a;
+            transition: all 0.3s ease;
+        }
+        .property-card:hover .property-title {
+            color: #00695c;
+        }
+        .property-card .property-location {
+            font-size: 0.78rem;
+            color: #6c757d;
+            margin-bottom: 4px;
+        }
+        .property-card .property-location i {
+            color: #00695c;
+            margin-right: 4px;
+        }
+        .property-card .property-price {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: #00695c;
+            margin-bottom: 4px;
+        }
+        .property-card .property-details {
+            font-size: 0.7rem;
+            color: #6c757d;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: auto;
+            padding-top: 8px;
+            border-top: 1px solid #f0f0f0;
+        }
+        .property-card .property-details span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .property-card .property-details span i {
+            color: #00695c;
+            font-size: 0.85rem;
+        }
+        .property-card .badge-tag {
+            font-size: 0.55rem;
+            padding: 2px 10px;
+            border-radius: 30px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        .property-card .badge-new-seller {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            color: white;
+            font-size: 0.5rem;
+            padding: 2px 8px;
+            border-radius: 30px;
+            flex-shrink: 0;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        .property-card .seller-badges {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+            margin-top: 2px;
+        }
+        .property-card .card-footer {
+            padding: 10px 18px !important;
+            background: #fafbfc !important;
+            border-top: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        .property-card .compare-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.65rem;
+            color: #6c757d;
+        }
+        .property-card .compare-checkbox input {
+            cursor: pointer;
+            width: 14px;
+            height: 14px;
+            accent-color: #00695c;
+            margin: 0;
+        }
+        .property-card .compare-checkbox label {
+            margin: 0;
+            cursor: pointer;
+            font-size: 0.65rem;
+        }
+        .property-card .card-footer .btn {
+            font-size: 0.65rem;
+            padding: 5px 16px;
+            background: #00695c;
+            color: white;
+            border: none;
+            transition: all 0.3s ease;
+            border-radius: 30px;
+            font-weight: 600;
+        }
+        .property-card .card-footer .btn:hover {
+            background: #004d40;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,105,92,0.15);
+        }
+        .property-card.selected-for-compare {
+            border: 2px solid #00695c;
+            box-shadow: 0 0 0 4px rgba(0,105,92,0.08);
+        }
+        .property-card::after {
+            display: none;
+        }
+        .property-col {
+            overflow: hidden;
+        }
+
+        /* ===== TOOLBAR ===== */
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            justify-content: space-between;
+            background: white;
+            padding: 14px 20px;
+            border-radius: 12px;
+            border: 1px solid #e9ecef;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.02);
+            margin-bottom: 24px;
+        }
+        .toolbar .results-count {
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+        .toolbar .results-count strong {
+            color: #1a2a3a;
+        }
+        .toolbar .view-toggle .btn {
+            border-radius: 8px;
+            padding: 4px 10px;
+            border-color: #e9ecef;
+            color: #6c757d;
+            transition: all 0.3s ease;
+            font-size: 0.8rem;
+        }
+        .toolbar .view-toggle .btn.active {
+            background: #00695c;
+            color: white;
+            border-color: #00695c;
+        }
+        .toolbar .view-toggle .btn:hover:not(.active) {
+            border-color: #00695c;
+            color: #00695c;
+        }
+        .toolbar .sort-select {
+            border-radius: 8px;
+            border-color: #e9ecef;
+            padding: 4px 12px;
+            font-size: 0.8rem;
+            background: #fafbfc;
+        }
+        .toolbar .sort-select:focus {
+            border-color: #00695c;
+            box-shadow: 0 0 0 3px rgba(0,105,92,0.06);
+        }
+        .toolbar .btn-map {
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+            padding: 4px 14px;
+            font-size: 0.8rem;
+            color: #6c757d;
+            transition: all 0.3s ease;
+            background: white;
+        }
+        .toolbar .btn-map:hover {
+            border-color: #00695c;
+            color: #00695c;
+        }
+        .toolbar .btn-map[aria-pressed="true"] { border-color:#00695c; background:#e9f6f2; color:#00695c; }
+        .property-map-panel { margin:0 0 22px; overflow:hidden; border:1px solid #e1e9e7; border-radius:16px; background:#fff; box-shadow:0 8px 24px rgba(22,54,50,.06); }
+        .property-map-toolbar { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:16px 18px; border-bottom:1px solid #e8efed; }
+        .property-map-title { margin:0; color:#17333c; font-size:1rem; font-weight:750; }
+        .property-map-caption { margin:4px 0 0; color:#687b80; font-size:.82rem; }
+        .property-map-areas { display:flex; flex-wrap:wrap; gap:8px; padding:12px 18px; border-bottom:1px solid #e8efed; }
+        .property-map-area { padding:6px 11px; border:1px solid #dce8e4; border-radius:999px; background:#f7faf9; color:#46635d; font-size:.78rem; font-weight:700; }
+        .property-map-area:hover,.property-map-area.active { border-color:#00695c; background:#e9f6f2; color:#00695c; }
+        .property-map-frame { display:block; width:100%; height:440px; border:0; background:#edf2f0; }
+        .property-map-empty { display:flex; min-height:240px; align-items:center; justify-content:center; padding:24px; color:#687b80; text-align:center; }
+        .property-map-open { display:inline-flex; align-items:center; gap:7px; color:#00695c; font-size:.82rem; font-weight:700; text-decoration:none; white-space:nowrap; }
+        .property-map-open:hover { color:#004d40; }
+        .property-listing-page [hidden] { display:none !important; }
+
+        /* ===== PAGINATION ===== */
+        .pagination-custom .page-link {
+            color: #00695c;
+            border-color: #e9ecef;
+            border-radius: 8px;
+            margin: 0 3px;
+            padding: 6px 14px;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+        .pagination-custom .page-item.active .page-link {
+            background: #00695c;
+            border-color: #00695c;
+            color: white;
+        }
+        .pagination-custom .page-link:hover:not(.active) {
+            background: #f0f8f8;
+            border-color: #00695c;
+        }
+        .property-pagination { display:flex; align-items:center; justify-content:space-between; gap:18px; margin-top:28px; padding:15px 18px; border:1px solid #e1e9e7; border-radius:16px; background:#fff; box-shadow:0 8px 24px rgba(23,54,51,.05); }
+        .property-pagination-summary { color:#687b80; font-size:.86rem; white-space:nowrap; }
+        .property-pagination-summary strong { color:#17333c; }
+        .property-pagination .pagination-custom { gap:6px; margin:0; }
+        .property-pagination .pagination-custom .page-link { display:inline-flex; min-width:40px; height:40px; align-items:center; justify-content:center; margin:0; padding:0 12px; border:1px solid #e0e9e6; border-radius:11px; background:#fff; color:#48645e; font-size:.84rem; font-weight:700; text-decoration:none; transition:background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease; }
+        .property-pagination .pagination-custom .page-link:hover { transform:translateY(-1px); border-color:#9acfc2; background:#f0f8f5; color:#00695c; }
+        .property-pagination .pagination-custom .page-item.active .page-link { border-color:#00695c; background:#00695c; color:#fff; box-shadow:0 5px 12px rgba(0,105,92,.18); }
+        .property-pagination .pagination-custom .page-item.disabled .page-link { background:#f7f9f8; color:#a3b0ad; cursor:not-allowed; }
+        .property-pagination .pagination-custom .page-link.page-direction { gap:7px; padding:0 13px; }
+        .property-pagination .pagination-custom .page-ellipsis { display:inline-flex; height:40px; align-items:center; padding:0 3px; color:#8a9996; }
+    @@media (max-width: 768px) { .property-pagination { flex-direction:column; align-items:stretch; gap:12px; } .property-pagination-summary { text-align:center; } .property-pagination .pagination-custom { flex-wrap:wrap; justify-content:center; } }
+
+        /* ===== COMPARE BAR ===== */
+        .compare-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            padding: 12px 24px;
+            box-shadow: 0 -8px 40px rgba(0,0,0,0.06);
+            z-index: 1000;
+            display: none;
+            border-top: 3px solid #00695c;
+            transition: all 0.3s ease;
+        }
+        .compare-bar.show {
+            display: block;
+        }
+        .compare-bar .compare-items {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .compare-bar .compare-item {
+            background: #f8f9fa;
+            padding: 4px 12px 4px 8px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.8rem;
+            border: 1px solid #e9ecef;
+        }
+        .compare-bar .compare-item .remove-compare {
+            cursor: pointer;
+            color: #dc3545;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+        .compare-bar .btn-compare {
+            background: #00695c;
+            color: white;
+            border: none;
+            padding: 6px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            margin-left: auto;
+            transition: all 0.3s ease;
+            font-size: 0.85rem;
+        }
+        .compare-bar .btn-compare:hover:not(:disabled) {
+            background: #004d40;
+            transform: translateY(-2px);
+        }
+        .compare-bar .btn-compare:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .compare-bar .compare-count {
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+
+        @@media (max-width: 992px) {
+            .filter-sidebar {
+                margin-bottom: 20px;
+            }
+        }
+
+        @@media (max-width: 768px) {
+            .page-header-section {
+                padding: 20px 0;
+            }
+            .page-header-section h2 {
+                font-size: 1.4rem;
+            }
+            .toolbar {
+                flex-direction: column;
+                align-items: stretch;
+                padding: 14px 16px;
+            }
+            .toolbar .d-flex {
+                flex-wrap: wrap;
+                gap: 6px;
+            }
+            .compare-bar .compare-items {
+                gap: 6px;
+            }
+            .compare-bar .btn-compare {
+                margin-left: 0;
+                width: 100%;
+            }
+            .property-card .img-wrapper {
+                height: 170px;
+            }
+            .property-card .property-price {
+                font-size: 1rem;
+            }
+        }
+
+        @@media (max-width: 576px) {
+            .property-card .img-wrapper {
+                height: 140px;
+            }
+            .property-card .card-body {
+                padding: 12px 14px 10px !important;
+            }
+            .property-card .property-title {
+                font-size: 0.85rem;
+            }
+            .property-card .property-details {
+                font-size: 0.6rem;
+                gap: 6px;
+            }
+            .property-card .card-footer {
+                padding: 8px 14px !important;
+                flex-wrap: wrap;
+                gap: 4px;
+            }
+            .page-header-section .property-count-badge {
+                font-size: 0.7rem;
+                padding: 4px 12px;
+            }
+        }
+    
+    .property-listing-page .property-card { height:100%; }
+    .property-listing-page .property-card .img-wrapper { position:relative; }
+    .property-listing-page .property-card .img-wrapper img { width:100%; }
+    .property-listing-page .filter-sidebar { position:sticky; top:18px; }
+    .property-listing-page .form-control,.property-listing-page .form-select { border-radius:10px; }
+    .property-listing-page .selected-for-compare { outline:2px solid #00695c; }
+    .property-listing-page { background:#f5f8f7; padding-bottom:18px; }
+    .property-listing-page > section:not(.page-header-section) { padding-top:30px !important; }
+    .property-listing-page .page-header-section { padding:34px 0; background:linear-gradient(135deg,#f7fbfa 0%,#edf5f2 100%); border-bottom-color:#e1ebe7; }
+    .property-listing-page .page-header-section h2 { font-size:clamp(1.8rem,3vw,2.25rem); letter-spacing:-.04em; }
+    .property-listing-page .page-header-section .property-count-badge { display:inline-flex; align-items:center; gap:7px; padding:9px 15px; background:#e3f3ee; color:#00695c; border:1px solid #c8e6dc; }
+    .property-listing-page .filter-sidebar { top:22px; padding:24px; border-color:#e2ebe8; border-radius:18px; box-shadow:0 10px 30px rgba(24,57,52,.055); }
+    .property-listing-page .filter-sidebar .filter-title { display:flex; align-items:center; gap:8px; color:#18343b; font-size:1.08rem; }
+    .property-listing-page .filter-sidebar .filter-group { margin-bottom:19px; }
+    .property-listing-page .filter-sidebar .filter-group label { margin-bottom:7px; color:#4e6467; font-size:.72rem; letter-spacing:.07em; }
+    .property-listing-page .filter-sidebar .form-control,
+    .property-listing-page .filter-sidebar .form-select { min-height:46px; border-color:#dfe8e5; background:#fbfdfc; color:#263e43; font-size:.9rem; }
+    .property-listing-page .filter-actions { display:grid; gap:10px; margin-top:7px; }
+    .property-listing-page .filter-sidebar .btn-apply,
+    .property-listing-page .filter-sidebar .btn-reset { display:flex; width:100%; min-height:47px; align-items:center; justify-content:center; margin:0; padding:10px 14px; text-decoration:none; }
+    .property-listing-page .filter-sidebar .btn-apply { box-shadow:0 7px 16px rgba(0,105,92,.15); }
+    .property-listing-page .filter-sidebar .btn-apply:hover { transform:translateY(-1px); }
+    .property-listing-page .filter-sidebar .btn-reset { border-color:#dfe8e5; background:#fff; color:#586e70; }
+    .property-listing-page .filter-sidebar .btn-reset:hover { border-color:#9ccdc0; background:#f1f8f5; color:#00695c; }
+    .property-listing-page .toolbar { padding:16px 19px; border-color:#e2ebe8; border-radius:15px; box-shadow:0 8px 24px rgba(24,57,52,.045); }
+    .property-listing-page .toolbar .results-count { color:#5e7174; font-size:.92rem; }
+    .property-listing-page #propertyGrid { row-gap:24px; }
+    .property-listing-page .property-card { border-color:#e1e9e7; border-radius:18px !important; box-shadow:0 8px 26px rgba(23,54,51,.065) !important; }
+    .property-listing-page .property-card:hover { transform:translateY(-5px); border-color:#b7d8ce; box-shadow:0 17px 38px rgba(23,54,51,.12) !important; }
+    .property-listing-page .property-card .img-wrapper { height:250px; }
+    .property-listing-page .property-card .img-wrapper .card-badge { top:15px; left:15px; padding:7px 12px; font-size:.69rem; letter-spacing:.04em; box-shadow:0 4px 12px rgba(0,0,0,.12); }
+    .property-listing-page .property-card .card-body { min-height:222px; padding:21px 22px 18px !important; }
+    .property-listing-page .property-card .property-title { display:-webkit-box; min-height:2.45em; overflow:hidden; margin-bottom:7px; color:#18343b; font-size:1.12rem; font-weight:750; line-height:1.25; -webkit-box-orient:vertical; -webkit-line-clamp:2; }
+    .property-listing-page .property-card .property-location { margin-bottom:9px; color:#718084; font-size:.88rem; }
+    .property-listing-page .property-card .property-price { margin-bottom:8px; font-size:1.35rem; letter-spacing:-.025em; }
+    .property-listing-page .property-card .badge-tag { padding:4px 10px; font-size:.62rem; letter-spacing:.035em; }
+    .property-listing-page .property-card .seller-badges { margin-top:0; }
+    .property-listing-page .property-card .property-details { gap:15px; padding-top:12px; color:#64767a; font-size:.82rem; }
+    .property-listing-page .property-card .property-details span { gap:6px; }
+    .property-listing-page .property-card .property-details span i { font-size:.95rem; }
+    .property-listing-page .property-card .card-footer { min-height:62px; padding:11px 20px !important; background:#fbfcfc !important; }
+    .property-listing-page .property-card .compare-checkbox { gap:7px; color:#617276; font-size:.78rem; }
+    .property-listing-page .property-card .compare-checkbox input { width:16px; height:16px; }
+    .property-listing-page .property-card .card-footer .btn { padding:9px 15px; font-size:.78rem; }
+    @@media (max-width: 768px) {
+        .property-listing-page .property-card .img-wrapper { height:220px; }
+        .property-listing-page .property-card .card-body { min-height:210px; padding:18px !important; }
+    }
+    @@media (max-width: 576px) {
+        .property-listing-page .filter-sidebar { padding:19px; }
+        .property-listing-page .property-card .img-wrapper { height:230px; }
+        .property-listing-page .property-card .property-title { font-size:1.05rem; }
+        .property-listing-page .property-card .property-details { font-size:.78rem; }
+        .property-listing-page .property-card .card-footer { padding:10px 14px !important; }
+    }
+    @@media (max-width: 992px) { .property-listing-page .filter-sidebar { position:static; } }
+</style> }
+<div class="property-listing-page">
+<section class="page-header-section">
+    <div class="container px-4 px-lg-5"><div class="row align-items-center">
+        <div class="col-md-8"><h2>Browse Properties</h2><p>Find your dream home from verified property listings</p></div>
+        <div class="col-md-4 text-md-end mt-3 mt-md-0"><span class="property-count-badge"><i class="bi bi-building me-1"></i>@Model.Total @(Model.Total == 1 ? "Property" : "Properties")</span></div>
+    </div></div>
+</section>
+<section class="py-4"><div class="container px-4 px-lg-5"><div class="row g-4">
+    <aside class="col-lg-3"><form asp-controller="Properties" asp-action="Index" method="get" class="filter-sidebar">
+        <div class="filter-title"><i class="bi bi-sliders2 me-2"></i>Filters</div>
+        <div class="filter-group"><label for="propertyTypeId">Property Type</label><select id="propertyTypeId" name="propertyTypeId" class="form-select"><option value="">All types</option>@foreach (var type in Model.PropertyTypes) { <option value="@type.Id" selected="@(Model.PropertyTypeId == type.Id)">@type.Name</option> }</select></div>
+        <div class="filter-group"><label for="listingType">Listing Type</label><select id="listingType" name="listingType" class="form-select"><option value="">Sale or rent</option><option value="ForSale" selected="@(Model.ListingType == "ForSale")">For sale</option><option value="ForRent" selected="@(Model.ListingType == "ForRent")">For rent</option><option value="UnderConstruction" selected="@(Model.ListingType == "UnderConstruction")">Off-plan</option></select></div>
+        <div class="filter-group"><label>Price Range (BDT)</label><div class="row g-2"><div class="col-6"><input type="number" min="0" name="minPrice" value="@Model.MinPrice" class="form-control" placeholder="Min" /></div><div class="col-6"><input type="number" min="0" name="maxPrice" value="@Model.MaxPrice" class="form-control" placeholder="Max" /></div></div></div>
+        <div class="filter-group"><label>Area (sqft)</label><div class="row g-2"><div class="col-6"><input type="number" min="0" name="minSqft" value="@Model.MinSqft" class="form-control" placeholder="Min" /></div><div class="col-6"><input type="number" min="0" name="maxSqft" value="@Model.MaxSqft" class="form-control" placeholder="Max" /></div></div></div>
+        <div class="filter-group"><label for="area">Area</label><input id="area" name="area" value="@Model.Area" class="form-control" placeholder="e.g. Bashundhara" /></div>
+        <div class="filter-group"><label for="search">Keyword</label><input id="search" name="search" value="@Model.Search" class="form-control" placeholder="Title or description" /></div>
+        <div class="filter-group"><label for="bedrooms">Bedrooms</label><select id="bedrooms" name="bedrooms" class="form-select"><option value="">Any</option>@for (var beds=1; beds<=4; beds++) { <option value="@beds" selected="@(Model.Bedrooms == beds)">@(beds == 4 ? "4+ Beds" : $"{beds} Bed{(beds == 1 ? "" : "s")}")</option> }</select></div>
+        <div class="filter-group"><label for="bathrooms">Bathrooms</label><select id="bathrooms" name="bathrooms" class="form-select"><option value="">Any</option>@for (var baths=1; baths<=4; baths++) { <option value="@baths" selected="@(Model.Bathrooms == baths)">@(baths == 4 ? "4+ Baths" : $"{baths} Bath{(baths == 1 ? "" : "s")}")</option> }</select></div>
+        <div class="filter-actions"><button class="btn-apply" type="submit"><i class="bi bi-sliders2 me-2"></i>Apply filters</button><a class="btn-reset text-center" asp-action="Index"><i class="bi bi-arrow-counterclockwise me-2"></i>Reset filters</a></div>
+    </form></aside>
+    <div class="col-lg-9">
+        <div class="toolbar"><div class="results-count">Showing <strong>@(Model.Total == 0 ? 0 : ((Model.Page - 1) * Model.PageSize + 1))-@(Math.Min(Model.Page * Model.PageSize, Model.Total))</strong> of <strong>@Model.Total</strong> properties</div>
+            <div class="d-flex align-items-center gap-2 flex-wrap"><div class="view-toggle btn-group" role="group" aria-label="Property view"><button type="button" class="btn active" id="gridView" aria-label="Grid view"><i class="bi bi-grid-3x3-gap-fill"></i></button><button type="button" class="btn" id="listView" aria-label="List view"><i class="bi bi-list-ul"></i></button></div><button type="button" class="btn-map" id="mapView" aria-pressed="false"><i class="bi bi-map"></i> Map View</button><select class="sort-select" id="sortProperties" aria-label="Sort properties"><option value="newest">Sort by: Newest</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option></select></div>
+        </div>
+        @if (Model.ApiUnavailable) { <div class="alert alert-warning">Property data is temporarily unavailable. Please try again shortly.</div> }
+        <section class="property-map-panel" id="propertyMapPanel" aria-label="Map of property neighborhoods" hidden>
+            <div class="property-map-toolbar">
+                <div><h3 class="property-map-title"><i class="bi bi-geo-alt me-1"></i> Listing neighborhoods</h3><p class="property-map-caption">Choose an area to view it on the map. Markers show the neighborhood, not an exact property address.</p></div>
+                <a class="property-map-open" id="openMapLink" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">Open in Google Maps <i class="bi bi-box-arrow-up-right"></i></a>
+            </div>
+            <div class="property-map-areas" id="propertyMapAreas" aria-label="Property areas"></div>
+            <iframe class="property-map-frame" id="propertyMapFrame" title="Map of property neighborhoods" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+            <div class="property-map-empty" id="propertyMapEmpty" hidden>No property areas are available to display on the map.</div>
+        </section>
+        <div class="row g-4" id="propertyGrid">
+            @if (Model.Items.Count == 0 && !Model.ApiUnavailable) { <div class="col-12"><div class="alert alert-info">No approved properties match your filters.</div></div> }
+            @foreach (var property in Model.Items)
+            {
+                var listingClass = property.ListingType.Contains("Rent", StringComparison.OrdinalIgnoreCase) ? "rent" : property.ListingType.Contains("Construction", StringComparison.OrdinalIgnoreCase) ? "under-construction" : "sale";
+                <div class="col-md-6 col-xl-6 property-col" data-id="@property.Id" data-price="@property.Price" data-title="@property.Title" data-area="@property.Area">
+                    <article class="card property-card h-100">
+                        <div class="img-wrapper"><img src="@(string.IsNullOrWhiteSpace(property.Image) ? "/assets/home.jpg" : property.Image)" alt="@property.Title" loading="lazy" /><span class="card-badge @listingClass">@property.ListingType</span></div>
+                        <div class="card-body"><h3 class="property-title">@property.Title</h3><p class="property-location"><i class="bi bi-geo-alt"></i> @property.Area</p><div class="property-price">৳ @property.Price.ToString("N0")</div><div class="seller-badges"><span class="badge-tag bg-success text-white">Verified listing</span></div><div class="property-details"><span><i class="bi bi-door-open"></i>@(property.Bedrooms > 0 ? $"{property.Bedrooms} Beds" : "—")</span><span><i class="bi bi-droplet"></i>@(property.Bathrooms > 0 ? $"{property.Bathrooms} Baths" : "—")</span><span><i class="bi bi-arrows-expand"></i>@(property.SizeSqft > 0 ? $"{property.SizeSqft:N0} sqft" : "Size not listed")</span></div></div>
+                        <div class="card-footer"><label class="compare-checkbox"><input type="checkbox" class="compare-check" value="@property.Id" data-title="@property.Title" /><span>Compare</span></label><a asp-action="Details" asp-route-id="@property.Id" asp-route-portalNav="@Context.Request.Query["portalNav"]" class="btn">View Details <i class="bi bi-arrow-right"></i></a></div>
+                    </article>
+                </div>
+            }
+        </div>
+        @if (Model.Total > 0)
+        {
+            var visiblePageCount = Math.Max(pageCount, 2);
+            var firstVisiblePage = Math.Max(1, Model.Page - 2);
+            var lastVisiblePage = Math.Min(visiblePageCount, firstVisiblePage + 4);
+            firstVisiblePage = Math.Max(1, lastVisiblePage - 4);
+            <nav class="property-pagination" aria-label="Property pages">
+                <div class="property-pagination-summary">Page <strong>@Model.Page</strong> of <strong>@pageCount</strong></div>
+                <ul class="pagination pagination-custom">
+                    @if (Model.Page > 1)
+                    {
+                        <li class="page-item"><a class="page-link page-direction" asp-action="Index" asp-route-search="@Model.Search" asp-route-area="@Model.Area" asp-route-propertyTypeId="@Model.PropertyTypeId" asp-route-listingType="@Model.ListingType" asp-route-bedrooms="@Model.Bedrooms" asp-route-bathrooms="@Model.Bathrooms" asp-route-minSqft="@Model.MinSqft" asp-route-maxSqft="@Model.MaxSqft" asp-route-minPrice="@Model.MinPrice" asp-route-maxPrice="@Model.MaxPrice" asp-route-page="@(Model.Page - 1)" asp-route-portalNav="@Context.Request.Query["portalNav"]"><i class="bi bi-arrow-left"></i><span>Previous</span></a></li>
+                    }
+                    else
+                    {
+                        <li class="page-item disabled"><span class="page-link page-direction"><i class="bi bi-arrow-left"></i><span>Previous</span></span></li>
+                    }
+                    @if (firstVisiblePage > 1)
+                    {
+                        <li class="page-item"><a class="page-link" asp-action="Index" asp-route-search="@Model.Search" asp-route-area="@Model.Area" asp-route-propertyTypeId="@Model.PropertyTypeId" asp-route-listingType="@Model.ListingType" asp-route-bedrooms="@Model.Bedrooms" asp-route-bathrooms="@Model.Bathrooms" asp-route-minSqft="@Model.MinSqft" asp-route-maxSqft="@Model.MaxSqft" asp-route-minPrice="@Model.MinPrice" asp-route-maxPrice="@Model.MaxPrice" asp-route-page="1" asp-route-portalNav="@Context.Request.Query["portalNav"]">1</a></li>
+                        @if (firstVisiblePage > 2) { <li class="page-ellipsis" aria-hidden="true">…</li> }
+                    }
+                    @for (var p = firstVisiblePage; p <= lastVisiblePage; p++)
+                    {
+                        @if (p <= pageCount)
+                        {
+                            <li class="page-item @(p == Model.Page ? "active" : "")"><a class="page-link" aria-current="@(p == Model.Page ? "page" : null)" asp-action="Index" asp-route-search="@Model.Search" asp-route-area="@Model.Area" asp-route-propertyTypeId="@Model.PropertyTypeId" asp-route-listingType="@Model.ListingType" asp-route-bedrooms="@Model.Bedrooms" asp-route-bathrooms="@Model.Bathrooms" asp-route-minSqft="@Model.MinSqft" asp-route-maxSqft="@Model.MaxSqft" asp-route-minPrice="@Model.MinPrice" asp-route-maxPrice="@Model.MaxPrice" asp-route-page="@p" asp-route-portalNav="@Context.Request.Query["portalNav"]">@p</a></li>
+                        }
+                        else
+                        {
+                            <li class="page-item disabled"><span class="page-link" aria-disabled="true">@p</span></li>
+                        }
+                    }
+                    @if (lastVisiblePage < visiblePageCount)
+                    {
+                        @if (lastVisiblePage < visiblePageCount - 1) { <li class="page-ellipsis" aria-hidden="true">…</li> }
+                        <li class="page-item"><a class="page-link" asp-action="Index" asp-route-search="@Model.Search" asp-route-area="@Model.Area" asp-route-propertyTypeId="@Model.PropertyTypeId" asp-route-listingType="@Model.ListingType" asp-route-bedrooms="@Model.Bedrooms" asp-route-bathrooms="@Model.Bathrooms" asp-route-minSqft="@Model.MinSqft" asp-route-maxSqft="@Model.MaxSqft" asp-route-minPrice="@Model.MinPrice" asp-route-maxPrice="@Model.MaxPrice" asp-route-page="@pageCount" asp-route-portalNav="@Context.Request.Query["portalNav"]">@pageCount</a></li>
+                    }
+                    @if (Model.Page < pageCount)
+                    {
+                        <li class="page-item"><a class="page-link page-direction" asp-action="Index" asp-route-search="@Model.Search" asp-route-area="@Model.Area" asp-route-propertyTypeId="@Model.PropertyTypeId" asp-route-listingType="@Model.ListingType" asp-route-bedrooms="@Model.Bedrooms" asp-route-bathrooms="@Model.Bathrooms" asp-route-minSqft="@Model.MinSqft" asp-route-maxSqft="@Model.MaxSqft" asp-route-minPrice="@Model.MinPrice" asp-route-maxPrice="@Model.MaxPrice" asp-route-page="@(Model.Page + 1)" asp-route-portalNav="@Context.Request.Query["portalNav"]"><span>Next</span><i class="bi bi-arrow-right"></i></a></li>
+                    }
+                    else
+                    {
+                        <li class="page-item disabled"><span class="page-link page-direction"><span>Next</span><i class="bi bi-arrow-right"></i></span></li>
+                    }
+                </ul>
+            </nav>
+        }
+    </div>
+</div></div></section>
+<div class="compare-bar" id="compareBar"><div class="container px-4 px-lg-5"><div class="d-flex flex-wrap align-items-center gap-3"><span class="compare-count" id="compareCount">0 properties selected</span><div class="compare-items" id="compareItems"></div><button class="btn-compare" type="button" id="compareNowBtn" disabled>Compare Now</button></div></div></div>
+</div>
+@section Scripts { <script>
+(() => {
+    const grid = document.getElementById('propertyGrid'); if (!grid) return;
+    const selected = new Map(); const checks = [...document.querySelectorAll('.compare-check')];
+    const bar = document.getElementById('compareBar'), count = document.getElementById('compareCount'), items = document.getElementById('compareItems'), go = document.getElementById('compareNowBtn');
+    const mapButton=document.getElementById('mapView'), mapPanel=document.getElementById('propertyMapPanel'), mapFrame=document.getElementById('propertyMapFrame'), mapAreas=document.getElementById('propertyMapAreas'), mapEmpty=document.getElementById('propertyMapEmpty'), mapOpen=document.getElementById('openMapLink');
+    const draw = () => { count.textContent = `${selected.size} properties selected`; bar.classList.toggle('show', selected.size > 0); go.disabled = selected.size < 2 || selected.size > 4; items.innerHTML = [...selected].map(([id,title]) => `<span class="compare-item">${title}<button class="remove-compare border-0 bg-transparent" type="button" data-remove="${id}" aria-label="Remove ${title}">×</button></span>`).join(''); };
+    checks.forEach(c => c.addEventListener('change', () => { if (c.checked && selected.size >= 4) { c.checked = false; return; } c.closest('.property-card').classList.toggle('selected-for-compare', c.checked); if (c.checked) selected.set(c.value,c.dataset.title); else selected.delete(c.value); draw(); }));
+    items.addEventListener('click', e => { const b=e.target.closest('[data-remove]'); if (!b) return; const c=checks.find(x=>x.value===b.dataset.remove); if(c){c.checked=false;c.dispatchEvent(new Event('change'));} });
+    go.addEventListener('click', () => { if (selected.size<2 || selected.size>4) return; const q=new URLSearchParams({ids:[...selected.keys()].join(',')}); const portal=new URLSearchParams(location.search).get('portalNav'); if(portal)q.set('portalNav',portal); location.href=`/Properties/Compare?${q}`; });
+    const cards=()=>[...grid.querySelectorAll('.property-col')]; document.getElementById('sortProperties').addEventListener('change',e=>{const rows=cards(); if(e.target.value==='low')rows.sort((a,b)=>+a.dataset.price- +b.dataset.price); if(e.target.value==='high')rows.sort((a,b)=>+b.dataset.price- +a.dataset.price); rows.forEach(x=>grid.appendChild(x));});
+    const setListingView=()=>{mapPanel.hidden=true;grid.hidden=false;mapButton.setAttribute('aria-pressed','false');mapButton.innerHTML='<i class="bi bi-map"></i> Map View';};
+    const showMapFor=area=>{if(!area)return;const query=`${area}, Dhaka, Bangladesh`;const encoded=encodeURIComponent(query);mapFrame.src=`https://maps.google.com/maps?q=${encoded}&output=embed`;mapOpen.href=`https://www.google.com/maps/search/?api=1&query=${encoded}`;mapAreas.querySelectorAll('.property-map-area').forEach(button=>{const active=button.dataset.area===area;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});};
+    const renderMap=()=>{const areas=[...new Set(cards().map(card=>card.dataset.area?.trim()).filter(Boolean))];mapAreas.replaceChildren();areas.forEach(area=>{const button=document.createElement('button');button.type='button';button.className='property-map-area';button.dataset.area=area;button.textContent=area;button.setAttribute('aria-pressed','false');button.addEventListener('click',()=>showMapFor(area));mapAreas.appendChild(button);});mapEmpty.hidden=areas.length>0;mapFrame.hidden=areas.length===0;if(areas.length)showMapFor(areas[0]);};
+    mapButton.addEventListener('click',()=>{const opening=mapPanel.hidden;if(opening){renderMap();grid.hidden=true;mapPanel.hidden=false;mapButton.setAttribute('aria-pressed','true');mapButton.innerHTML='<i class="bi bi-grid-3x3-gap"></i> Property Grid';mapPanel.scrollIntoView({behavior:'smooth',block:'nearest'});}else setListingView();});
+    document.getElementById('gridView').addEventListener('click',()=>{setListingView();document.getElementById('listView').classList.remove('active');document.getElementById('gridView').classList.add('active');cards().forEach(x=>{x.classList.remove('col-12');x.classList.add('col-md-6','col-xl-6');});});
+    document.getElementById('listView').addEventListener('click',()=>{setListingView();document.getElementById('gridView').classList.remove('active');document.getElementById('listView').classList.add('active');cards().forEach(x=>{x.classList.remove('col-md-6','col-xl-6');x.classList.add('col-12');});});
+})();
+</script> }
